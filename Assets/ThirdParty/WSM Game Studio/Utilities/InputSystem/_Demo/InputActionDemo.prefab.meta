@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 0462c5a4684d565459c2f5eb5e0dc62d
+PrefabImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 344242
+  packageName: New Input System Utilities
+  packageVersion: 1.0.0
+  assetPath: Assets/WSM Game Studio/Utilities/InputSystem/_Demo/InputActionDemo.prefab
+  uploadId: 818166

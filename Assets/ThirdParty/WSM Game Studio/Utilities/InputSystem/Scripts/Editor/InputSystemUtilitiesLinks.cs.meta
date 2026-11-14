@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: 1d7da2e92d5bfeb4b8e82f2ea33459f0
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 344242
+  packageName: New Input System Utilities
+  packageVersion: 1.0.0
+  assetPath: Assets/WSM Game Studio/Utilities/InputSystem/Scripts/Editor/InputSystemUtilitiesLinks.cs
+  uploadId: 818166

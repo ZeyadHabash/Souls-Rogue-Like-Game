@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: d1227a57297c23940a08b3e4634d6800
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 344242
+  packageName: New Input System Utilities
+  packageVersion: 1.0.0
+  assetPath: Assets/WSM Game Studio/About/Editor/WSM_AboutWindow.cs
+  uploadId: 818166

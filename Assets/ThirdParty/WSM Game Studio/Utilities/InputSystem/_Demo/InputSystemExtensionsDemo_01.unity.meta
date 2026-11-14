@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 7454136dcb9d10c409725ec29bea9d6c
+DefaultImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 344242
+  packageName: New Input System Utilities
+  packageVersion: 1.0.0
+  assetPath: Assets/WSM Game Studio/Utilities/InputSystem/_Demo/InputSystemExtensionsDemo_01.unity
+  uploadId: 818166

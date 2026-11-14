@@ -1,0 +1,617 @@
+{
+    "name": "DemoInputMapping",
+    "maps": [
+        {
+            "name": "DemoActionMap",
+            "id": "820a525a-8eb3-47f1-8220-04aead13c488",
+            "actions": [
+                {
+                    "name": "Binding",
+                    "type": "Button",
+                    "id": "411a6296-a33e-4734-88c0-84b02bfa3de6",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "One Modifier",
+                    "type": "Button",
+                    "id": "93c196d3-b8dd-41f2-98d3-06bb4c46ee34",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Two Modifiers",
+                    "type": "Button",
+                    "id": "c18e84f3-eb12-40db-bfb2-b7fbf3efcd86",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Not Pressed Modifier",
+                    "type": "Button",
+                    "id": "dd4056d0-eed6-4d7e-afd2-46f55f71d62a",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Two Not Pressed Modifiers",
+                    "type": "Button",
+                    "id": "fd37a8a3-fdf7-4931-b9cd-d2f93ee7dbf5",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Pressed And Not Pressed",
+                    "type": "Button",
+                    "id": "a48655d0-f0b0-49f7-9109-f02e54c2c9ea",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Axis",
+                    "type": "Button",
+                    "id": "afc5ced5-44c1-4d54-a097-0749c024cccf",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Axis One Modifier",
+                    "type": "Button",
+                    "id": "ffe22b0e-5c68-4ff3-a811-57b6fe43754b",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Axis With Two Modifiers",
+                    "type": "Button",
+                    "id": "fa185a08-8f3e-4d84-9217-f4e32decbe77",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Axis With Not Pressed Modifier",
+                    "type": "Button",
+                    "id": "8b7a3a0f-f555-4370-9dbd-ecfed8277319",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Axis With Two Not Pressed Modifiers",
+                    "type": "Button",
+                    "id": "403a3697-d0d5-479f-ad94-5b1b0e1573da",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Axis With Pressed And Not Pressed",
+                    "type": "Button",
+                    "id": "12a54609-7c29-441d-ad46-f9629faac728",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                }
+            ],
+            "bindings": [
+                {
+                    "name": "",
+                    "id": "adb074fc-8aa0-440f-88ee-5b478c758021",
+                    "path": "<Keyboard>/a",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Binding",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "One Modifier",
+                    "id": "2b88cd36-48cc-4979-89d8-9588a4d60ca2",
+                    "path": "OneModifier",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "One Modifier",
+                    "isComposite": true,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "modifier",
+                    "id": "cb2f4eb7-23ff-4bca-8674-e89aebf81a79",
+                    "path": "<Keyboard>/shift",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "One Modifier",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "binding",
+                    "id": "7c377a2c-d146-40e6-8bcc-c939029bcd80",
+                    "path": "<Keyboard>/a",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "One Modifier",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "Two Modifiers",
+                    "id": "c6d4544a-3e43-4ed0-b9fd-7f4f69666d43",
+                    "path": "TwoModifiers",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Two Modifiers",
+                    "isComposite": true,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "modifier1",
+                    "id": "19ddfa64-4984-4366-8310-626f4da58ad3",
+                    "path": "<Keyboard>/shift",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Two Modifiers",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "modifier2",
+                    "id": "bdb7a84c-42cd-4bb4-ae91-c3e8593d22cf",
+                    "path": "<Keyboard>/ctrl",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Two Modifiers",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "binding",
+                    "id": "40076a35-cb30-4e7f-974f-4d391d34c329",
+                    "path": "<Keyboard>/a",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Two Modifiers",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "Binding With Not Pressed Modifier",
+                    "id": "18d812f4-5dec-422e-8841-a1b66e23e2f9",
+                    "path": "BindingWithNotPressedModifier",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Not Pressed Modifier",
+                    "isComposite": true,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "notPressed",
+                    "id": "d2ae9553-1b9d-4393-bd12-d90a5589b9d7",
+                    "path": "<Keyboard>/shift",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Not Pressed Modifier",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "button",
+                    "id": "a5e84c0c-0670-41d0-91bd-1852b81eeccc",
+                    "path": "<Keyboard>/a",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Not Pressed Modifier",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "Binding With Two Not Pressed Modifiers",
+                    "id": "7bf1f4f8-6169-435a-9e8d-e712f62adacf",
+                    "path": "BindingWithTwoNotPressedModifiers",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Two Not Pressed Modifiers",
+                    "isComposite": true,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "notPressed1",
+                    "id": "13425213-c638-4770-b2e8-ddf49f09f7fc",
+                    "path": "<Keyboard>/shift",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Two Not Pressed Modifiers",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "notPressed2",
+                    "id": "5cb3653b-bf32-48c0-86bd-7c0715a2190a",
+                    "path": "<Keyboard>/ctrl",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Two Not Pressed Modifiers",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "button",
+                    "id": "eae545de-900a-4023-b9a9-82bb234cc7ce",
+                    "path": "<Keyboard>/a",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Two Not Pressed Modifiers",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "Binding With Pressed And Not Pressed",
+                    "id": "aee0d3a6-b062-436a-9fd8-fe4cd91ab4f5",
+                    "path": "BindingWithPressedAndNotPressed",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Pressed And Not Pressed",
+                    "isComposite": true,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "pressed",
+                    "id": "33c476b4-cf0f-4a3c-ad97-b88426ea1114",
+                    "path": "<Keyboard>/shift",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Pressed And Not Pressed",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "notPressed",
+                    "id": "5c19fa59-5c40-42e2-b4f0-fc6f131b7ffc",
+                    "path": "<Keyboard>/ctrl",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Pressed And Not Pressed",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "button",
+                    "id": "9d970afc-a871-47ce-83bb-9471c3f52696",
+                    "path": "<Keyboard>/a",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Pressed And Not Pressed",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "1D Axis",
+                    "id": "b469788e-35c5-44fa-ac89-9959e6cb8abb",
+                    "path": "1DAxis",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Axis",
+                    "isComposite": true,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "negative",
+                    "id": "30625cfd-fdd0-4687-996c-7b82e2c09528",
+                    "path": "<Keyboard>/downArrow",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Axis",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "positive",
+                    "id": "7819f600-3415-40c2-8572-d21f491986ac",
+                    "path": "<Keyboard>/upArrow",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Axis",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "Axis With One Modifier",
+                    "id": "4c9e0727-c10f-4ab4-b293-48bab173b58f",
+                    "path": "AxisWithOneModifier",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Axis One Modifier",
+                    "isComposite": true,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "modifier",
+                    "id": "317efd56-4465-428f-8010-03d2c6fe96bd",
+                    "path": "<Keyboard>/shift",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Axis One Modifier",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "negative",
+                    "id": "9321fc2a-0311-4443-903e-6cb10163b096",
+                    "path": "<Keyboard>/downArrow",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Axis One Modifier",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "positive",
+                    "id": "e384958d-046f-4e60-8ebe-70bbd5b96f0c",
+                    "path": "<Keyboard>/upArrow",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Axis One Modifier",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "Axis With Two Modifiers",
+                    "id": "6c5b0fcb-782a-4ed2-9971-fc1ca449bd2f",
+                    "path": "AxisWithTwoModifiers",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Axis With Two Modifiers",
+                    "isComposite": true,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "modifier1",
+                    "id": "98edf57e-1c9e-4e34-925f-077f25c07091",
+                    "path": "<Keyboard>/shift",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Axis With Two Modifiers",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "modifier2",
+                    "id": "3bb82d39-ab35-40cf-ad83-724cfa0e9c71",
+                    "path": "<Keyboard>/ctrl",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Axis With Two Modifiers",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "negative",
+                    "id": "d26067bf-a035-4764-b4f9-ceedb0076c8f",
+                    "path": "<Keyboard>/downArrow",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Axis With Two Modifiers",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "positive",
+                    "id": "669d0244-876d-44d8-841c-9315f3919d40",
+                    "path": "<Keyboard>/upArrow",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Axis With Two Modifiers",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "Axis With Not Pressed Modifier",
+                    "id": "ba5266c1-4d1c-4b93-9ba9-91f21e0fd84e",
+                    "path": "AxisWithNotPressedModifier",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Axis With Not Pressed Modifier",
+                    "isComposite": true,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "notPressed",
+                    "id": "d2436186-cb44-4a7c-ab78-c608e3bdbcf5",
+                    "path": "<Keyboard>/shift",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Axis With Not Pressed Modifier",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "negative",
+                    "id": "cf03711b-d199-4c40-a1e6-fa353fdac3bd",
+                    "path": "<Keyboard>/downArrow",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Axis With Not Pressed Modifier",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "positive",
+                    "id": "c7493b15-ef50-4346-99df-94c9fb7c6079",
+                    "path": "<Keyboard>/upArrow",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Axis With Not Pressed Modifier",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "Axis With Two Not Pressed Modifiers",
+                    "id": "a1888a2c-b523-4178-bc6f-541a47c89561",
+                    "path": "AxisWithTwoNotPressedModifiers",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Axis With Two Not Pressed Modifiers",
+                    "isComposite": true,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "notPressed1",
+                    "id": "b153f962-3f37-40eb-a462-f88156d72cf9",
+                    "path": "<Keyboard>/shift",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Axis With Two Not Pressed Modifiers",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "notPressed2",
+                    "id": "9fbdd762-ea6c-490e-91e9-2a50674a2bd7",
+                    "path": "<Keyboard>/ctrl",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Axis With Two Not Pressed Modifiers",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "negative",
+                    "id": "d66630c6-f5b3-4a3a-b8ab-8eedbe9d9ca2",
+                    "path": "<Keyboard>/downArrow",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Axis With Two Not Pressed Modifiers",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "positive",
+                    "id": "f1ea6874-635e-4b6d-b5be-02974510a912",
+                    "path": "<Keyboard>/upArrow",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Axis With Two Not Pressed Modifiers",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "Axis With Pressed And Not Pressed",
+                    "id": "89fdbb1c-5d1d-4787-afbe-91361f954d58",
+                    "path": "AxisWithPressedAndNotPressed",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Axis With Pressed And Not Pressed",
+                    "isComposite": true,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "pressed",
+                    "id": "ca2d0b3d-5c6a-41b6-9d86-195424638fc7",
+                    "path": "<Keyboard>/shift",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Axis With Pressed And Not Pressed",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "notPressed",
+                    "id": "a9398224-6709-4f5d-be16-6876062c92ac",
+                    "path": "<Keyboard>/ctrl",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Axis With Pressed And Not Pressed",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "negative",
+                    "id": "e8ffdf61-3673-4c07-93c4-fb89a5835aaf",
+                    "path": "<Keyboard>/downArrow",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Axis With Pressed And Not Pressed",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "positive",
+                    "id": "3fcfd86f-bcf5-4dfc-bdef-ae18bdf94a3e",
+                    "path": "<Keyboard>/upArrow",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Axis With Pressed And Not Pressed",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                }
+            ]
+        }
+    ],
+    "controlSchemes": []
+}
