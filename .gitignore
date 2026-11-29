@@ -45,6 +45,12 @@
 # Visual Studio cache directory
 .vs/
 
+# JetBrains IDE files
+.idea/
+
+# Visual Studio Code files
+.vscode/
+
 # Gradle cache directory
 .gradle/
 
