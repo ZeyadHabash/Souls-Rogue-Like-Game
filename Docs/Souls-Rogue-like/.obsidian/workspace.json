@@ -1,0 +1,247 @@
+{
+  "main": {
+    "id": "bf69194e1a36bd0e",
+    "type": "split",
+    "children": [
+      {
+        "id": "7a87c528752c56f9",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "0eb2ca42fd6829fa",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "07 Tech/Architecture/03 Design/Architecture Overview.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "Architecture Overview"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "2967ab5af1c339c7",
+    "type": "split",
+    "children": [
+      {
+        "id": "6e4475dd0b339ba3",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "b1397edfb0cb9072",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Files"
+            }
+          },
+          {
+            "id": "e8ccc0794c4ecd1b",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Search"
+            }
+          },
+          {
+            "id": "10b01ed268e6f2f5",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-bookmark",
+              "title": "Bookmarks"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "2b1d380f866cf7a4",
+    "type": "split",
+    "children": [
+      {
+        "id": "4cc469b95489c6e2",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "a3fb7a0cbd5c42f3",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "Game Design Document.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Backlinks"
+            }
+          },
+          {
+            "id": "1cbbeb51f5828e26",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "Game Design Document.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Outgoing links"
+            }
+          },
+          {
+            "id": "6c26fc4bc42af3e3",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Tags"
+            }
+          },
+          {
+            "id": "3027db1346541019",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "All properties"
+            }
+          },
+          {
+            "id": "3eb068993b1b9c9e",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "Game Design Document.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Outline"
+            }
+          },
+          {
+            "id": "db1ba44dc53e6ce1",
+            "type": "leaf",
+            "state": {
+              "type": "git-view",
+              "state": {},
+              "icon": "git-pull-request",
+              "title": "Source Control"
+            }
+          }
+        ],
+        "currentTab": 5
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Open quick switcher": false,
+      "graph:Open graph view": false,
+      "canvas:Create new canvas": false,
+      "daily-notes:Open today's daily note": false,
+      "templates:Insert template": false,
+      "command-palette:Open command palette": false,
+      "bases:Create new base": false,
+      "obsidian-excalidraw-plugin:New drawing": false,
+      "obsidian-git:Open Git source control": false
+    }
+  },
+  "active": "0eb2ca42fd6829fa",
+  "lastOpenFiles": [
+    "07 Tech/Architecture/02 Planning/Requirements.md",
+    "07 Tech/Architecture/02 Planning/Decision Log.md",
+    "07 Tech/Architecture/01 Project/Project Setup.md",
+    "07 Tech/Architecture/01 Project/Packages and Plugins.md",
+    "07 Tech/Architecture/01 Project/Conventions.md",
+    "07 Tech/Architecture/Architecture Home.md",
+    "07 Tech/Architecture/Architecture To Do.md",
+    "07 Tech/Architecture/03 Design/Architecture Overview.md",
+    "07 Tech/Architecture/03 Design/Authority and Sync.md",
+    "07 Tech/Architecture/04 Systems/Combat System.md",
+    "07 Tech/Architecture/04 Systems/Enemy AI.md",
+    "07 Tech/Architecture/04 Systems/Map Generation.md",
+    "07 Tech/Architecture/04 Systems/Player Controller.md",
+    "07 Tech/Architecture/04 Systems/Player Character and wea.md",
+    "07 Tech/Architecture/04 Systems/Upgrade System.md",
+    "07 Tech/Networking.md",
+    "07 Tech/Resources.md",
+    "Under Consideration.md",
+    "07 Tech/Architecture/04 Systems/Run Flow.md",
+    "فهرس (I forgot what its called in english).md",
+    "Untitled.base",
+    "2026-11-29.md",
+    "07 Tech/Next steps.md",
+    "07 Tech/Architecture/04 Systems",
+    "07 Tech/Architecture/03 Design",
+    "07 Tech/Architecture/02 Planning",
+    "07 Tech/Architecture/01 Project",
+    "07 Tech/Architecture",
+    "06 Planning idk/Notes/Pasted image 20261129074711.png",
+    "06 Planning idk/Planning.md",
+    "06 Planning idk/Notes",
+    "06 Planning idk/Notes/Pasted image 20261129074641.png",
+    "06 Planning idk/Notes/Pasted image 20261129074622.png",
+    "Pasted image 20261129074551 1.png",
+    "Pasted image 20261129074551.png",
+    "03 Level Design/Map.md",
+    "03 Level Design/Verticality.md",
+    "04 Aesthetics/Art and Audio.md",
+    "07 Tech",
+    "06 Planning idk",
+    "05 Story"
+  ]
+}
