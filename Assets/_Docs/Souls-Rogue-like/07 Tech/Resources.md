@@ -3,7 +3,7 @@
 ## Project
 
 - [Repo](https://github.com/ZeyadHabash/Souls-Rogue-Like-Game)
-- *put any other external requirements here*
+- [Git Usage Video](https://youtu.be/F0Qk-Cyw6PA?si=AQg1bxcjubLfXFZQ)
 
 ## Networking
 
@@ -12,11 +12,13 @@
 
 ## Enemy AI
 
-- [Unity Behaviour](https://docs.unity3d.com/Packages/com.unity.behavior@1.0/manual/index.html)
+- [Unity Behaviour Docs](https://docs.unity3d.com/Packages/com.unity.behavior@1.0/manual/index.html)
+- [Unity Behaviour Video](https://www.youtube.com/watch?v=QpIBFLvumEc)
 
 ## Architecture
 
-- Ror 2 Codebase could be a nice reference 
+- [Ror2 Codebase](https://github.com/ZeyadHabash/Ror2-decompiled) could be a nice reference
+- [Single entry point in Unity](https://discussions.unity.com/t/what-is-the-standard-industry-way-to-organize-code-and-follow-a-single-entry-point-if-that-s-even-a-thing/1663536/2)
 
 ---
 

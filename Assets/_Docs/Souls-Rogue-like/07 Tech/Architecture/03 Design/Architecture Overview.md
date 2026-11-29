@@ -1,6 +1,6 @@
 # Architecture Overview
 
-**Draft, to be confirmed.** Arrows mean "depends on". (this is just here to point out we can use mermaid charts in obsidian, pretty cool)
+**Draft.** Arrows mean "depends on". (this is just here to point out we can use mermaid charts in obsidian, pretty cool)
 
 ```mermaid
 graph TD
