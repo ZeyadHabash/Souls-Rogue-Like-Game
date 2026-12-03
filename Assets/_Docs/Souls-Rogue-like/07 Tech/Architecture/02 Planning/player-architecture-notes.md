@@ -25,6 +25,7 @@ Sketch/whiteboard notes on organizing player-related code (state machine, contro
 > I was thinking we use command pattern rather than state machine to allow for more modular addition of different weapons/characters and maybe different combinations of weapon/character if we choose to latermaybe 
 > idk we should discuss pros and cons
 
+> we can easily combine both patterns and integrate them together which is i think a standard?
 ---
 
 ## Player Controller Class
@@ -37,7 +38,8 @@ Sketch/whiteboard notes on organizing player-related code (state machine, contro
 - Weapons/classes will just be children of this class to handle changes in logic.
 > bardo here I was thinking of a more generalized approach. take a look at how ror does it where all entities (players, enemies, etc) share basically the same controller. difference. the difference is in whether the controls comes from AI or player input 
    Again, gotta discuss
-
+   
+>keda keda all entities will be inherited from one class with the children classes bearing the differences bas yeah we shall discuss
 ---
 
 ## Player Misc. Classes
