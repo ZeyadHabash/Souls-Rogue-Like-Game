@@ -18,7 +18,7 @@ Notes that are incomplete or need updates.
 - [ ] [[Upgrade System]]
 - [ ] [[Map Generation]]
 - [ ] [[Run Flow]]
-- [ ] Enemy
+- [ ] [[Enemy AI]]
 
 ---
 
