@@ -1,0 +1,9 @@
+fileFormatVersion: 2
+guid: 6f2c1d9a4b7e4c35a8d0e3f5b1c79a42
+AssetOrigin:
+  serializedVersion: 1
+  productId: 297320
+  packageName: 'PurrNet: Multiplayer Networking'
+  packageVersion: v1.26.1
+  assetPath: Assets/ThirdParty/PurrNet/Runtime/CoreModules/Addressables/AddressableUsageTracker.cs
+  uploadId: 1070770

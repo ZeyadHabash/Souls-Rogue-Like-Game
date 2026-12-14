@@ -1,3 +1,4 @@
+#if UNITY_PHYSICS_3D
 using System;
 using UnityEngine;
 
@@ -63,8 +64,19 @@ namespace PurrNet
         public virtual void ApplyHardCorrection(in RigidbodyCorrectionContext ctx)
         {
             var rb = ctx.rigidbody;
-            rb.MovePosition(ctx.targetPosition);
-            rb.MoveRotation(NormalizeQuaternion(ctx.targetRotation));
+            // A hard correction is a jump, not a move. MovePosition on a kinematic body is a swept move:
+            // it crosses the whole gap in one physics step and shoves every dynamic body on the way at the
+            // speed that implies. Setting the pose places it without touching anything in between.
+            if (rb.isKinematic)
+            {
+                rb.position = ctx.targetPosition;
+                rb.rotation = NormalizeQuaternion(ctx.targetRotation);
+            }
+            else
+            {
+                rb.MovePosition(ctx.targetPosition);
+                rb.MoveRotation(NormalizeQuaternion(ctx.targetRotation));
+            }
             SetLinearVelocity(rb, ctx.targetLinearVelocity);
             SetAngularVelocity(rb, ctx.targetAngularVelocity);
         }
@@ -93,14 +105,7 @@ namespace PurrNet
                 ctx.useKinematicRotation);
         }
 
-        protected static Quaternion NormalizeQuaternion(Quaternion q)
-        {
-            float dot = q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w;
-            if (dot < 0.0001f)
-                return Quaternion.identity;
-            float inv = 1f / Mathf.Sqrt(dot);
-            return new Quaternion(q.x * inv, q.y * inv, q.z * inv, q.w * inv);
-        }
+        protected static Quaternion NormalizeQuaternion(Quaternion q) => NetworkRigidbodyMath.NormalizeQuaternion(q);
 
         protected static Vector3 GetLinearVelocity(Rigidbody rb)
         {
@@ -170,3 +175,4 @@ namespace PurrNet
         protected abstract T CreateTyped(NetworkRigidbody networkRigidbody);
     }
 }
+#endif

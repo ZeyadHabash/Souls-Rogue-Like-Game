@@ -6,10 +6,20 @@ namespace PurrNet.Modules
 {
     public partial class RollbackModule
     {
-        static readonly RaycastHit2D[] _raycastHits2D = new RaycastHit2D[1024];
-        static readonly RaycastHit2D[] _raycastHits2DCache = new RaycastHit2D[1024];
-        static readonly Collider2D[] _colliderHits2D = new Collider2D[1024];
-        static readonly Collider2D[] _collider2DCache = new Collider2D[1024];
+        // Registering a network manager must not allocate query scratch for unused physics.
+        private static class QueryBuffers2D
+        {
+            internal static readonly RaycastHit2D[] hits = new RaycastHit2D[1024];
+            internal static readonly RaycastHit2D[] cachedHits = new RaycastHit2D[1024];
+            internal static readonly Collider2D[] colliders = new Collider2D[1024];
+            internal static readonly Collider2D[] cachedColliders = new Collider2D[1024];
+            static QueryBuffers2D() { }
+        }
+
+        static RaycastHit2D[] _raycastHits2D => QueryBuffers2D.hits;
+        static RaycastHit2D[] _raycastHits2DCache => QueryBuffers2D.cachedHits;
+        static Collider2D[] _colliderHits2D => QueryBuffers2D.colliders;
+        static Collider2D[] _collider2DCache => QueryBuffers2D.cachedColliders;
 
         /// <summary>
         /// Casts a ray, from point origin, in direction direction, of length maxDistance, against all colliders in the scene.
@@ -21,6 +31,7 @@ namespace PurrNet.Modules
             if (!_physicsScene2D.IsValid())
                 return 0;
 
+            SyncPhysicsTransforms2D();
             int hitCount = _physicsScene2D.Raycast(ray.origin, ray.direction, maxDistance, contactFilter, raycastHits);
             int colliderCount = _colliders2D.Count;
 
@@ -61,6 +72,7 @@ namespace PurrNet.Modules
             if (!_physicsScene2D.IsValid())
                 return 0;
 
+            SyncPhysicsTransforms2D();
             int hitCount = _physicsScene2D.CircleCast(ray.origin, radius, ray.direction, maxDistance, contactFilter,
                 raycastHits);
             int colliderCount = _colliders2D.Count;
@@ -99,6 +111,7 @@ namespace PurrNet.Modules
             if (!_physicsScene2D.IsValid())
                 return 0;
 
+            SyncPhysicsTransforms2D();
             int hitCount = _physicsScene2D.BoxCast(ray.origin, size, angle, ray.direction, maxDistance, contactFilter,
                 raycastHits);
             int colliderCount = _colliders2D.Count;
@@ -138,6 +151,7 @@ namespace PurrNet.Modules
             if (!_physicsScene2D.IsValid())
                 return 0;
 
+            SyncPhysicsTransforms2D();
             int hitCount = _physicsScene2D.CapsuleCast(ray.origin, size, capsuleDirection, angle, ray.direction,
                 maxDistance, contactFilter, raycastHits);
             int colliderCount = _colliders2D.Count;
@@ -177,6 +191,7 @@ namespace PurrNet.Modules
             if (!_physicsScene2D.IsValid())
                 return 0;
 
+            SyncPhysicsTransforms2D();
             int hitCount = _physicsScene2D.OverlapCircle(origin, radius, contactFilter, hits);
             int colliderCount = _colliders2D.Count;
 
@@ -208,6 +223,7 @@ namespace PurrNet.Modules
             if (!_physicsScene2D.IsValid())
                 return 0;
 
+            SyncPhysicsTransforms2D();
             int hitCount = _physicsScene2D.OverlapBox(origin, size, angle, contactFilter, hits);
             int colliderCount = _colliders2D.Count;
 
@@ -240,6 +256,7 @@ namespace PurrNet.Modules
             if (!_physicsScene2D.IsValid())
                 return 0;
 
+            SyncPhysicsTransforms2D();
             int hitCount = _physicsScene2D.OverlapCapsule(origin, size, capsuleDirection, angle, contactFilter, hits);
             int colliderCount = _colliders2D.Count;
 

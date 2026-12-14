@@ -9,6 +9,19 @@ namespace PurrNet.Modules
     {
         protected uint mostRecentId;
         private uint nextId = 1;
+        private uint _ackFloor;
+        private uint _reliableResetFloor;
+
+        public uint reportedMissingId;
+        public bool awaitingResync;
+
+        public uint highestReceivedId;
+
+        public uint resyncFloor;
+
+        public uint cleanupFloor;
+
+        public bool reliableStream;
 
         public uint GenerateId()
         {
@@ -25,14 +38,48 @@ namespace PurrNet.Modules
 
         public void ValidateId(PackedUInt dataValueId)
         {
+            if (dataValueId.value <= _ackFloor)
+                return;
+
             if (dataValueId.value > mostRecentId)
                 mostRecentId = dataValueId.value;
+        }
+
+        protected abstract void ClearHistory();
+
+        public void ResetBaseline(uint missingId)
+        {
+            if (missingId == 0)
+                return;
+
+            uint generated = nextId - 1;
+
+            if (reliableStream)
+            {
+                if (missingId <= _reliableResetFloor)
+                    return;
+
+                _reliableResetFloor = generated;
+                ClearHistory();
+                return;
+            }
+
+            uint bounded = missingId < generated ? missingId : generated;
+            if (bounded > _ackFloor)
+                _ackFloor = bounded;
+
+            if (mostRecentId != 0 && mostRecentId <= missingId)
+                mostRecentId = 0;
         }
     }
 
     internal class ClientDeltaTracker<T> : ClientDeltaTracker
     {
         const int MAX_HISTORY_SIZE = 64;
+
+        private static readonly bool canContainDisposable =
+            !typeof(T).IsValueType ||
+            typeof(IDisposable).IsAssignableFrom(Nullable.GetUnderlyingType(typeof(T)) ?? typeof(T));
 
         private struct Entry
         {
@@ -118,7 +165,7 @@ namespace PurrNet.Modules
 
             for (int i = 0; i < removeUpTo; i++)
             {
-                if (_history[i].value is IDisposable disposable)
+                if (canContainDisposable && _history[i].value is IDisposable disposable)
                     disposable.Dispose();
             }
 
@@ -137,7 +184,7 @@ namespace PurrNet.Modules
             {
                 for (int i = 0; i < _history.Count; i++)
                 {
-                    if (_history[i].value is IDisposable disposable)
+                    if (canContainDisposable && _history[i].value is IDisposable disposable)
                         disposable.Dispose();
                 }
 
@@ -147,7 +194,7 @@ namespace PurrNet.Modules
 
             for (int i = 0; i < removeUpTo; i++)
             {
-                if (_history[i].value is IDisposable disposable)
+                if (canContainDisposable && _history[i].value is IDisposable disposable)
                     disposable.Dispose();
             }
 
@@ -167,12 +214,44 @@ namespace PurrNet.Modules
                 int c = _history.Count;
                 for (int i = 0; i < c; i++)
                 {
-                    if (_history[i].value is IDisposable disposable)
+                    if (canContainDisposable && _history[i].value is IDisposable disposable)
                         disposable.Dispose();
                 }
 
                 _history.Clear();
             }
+        }
+
+        protected override void ClearHistory()
+        {
+            for (int i = 0; i < _history.Count; i++)
+            {
+                if (canContainDisposable && _history[i].value is IDisposable disposable)
+                    disposable.Dispose();
+            }
+
+            _history.Clear();
+        }
+
+        public bool TryGetLast(out uint key, out T value)
+        {
+            if (_history.Count == 0)
+            {
+                key = 0;
+                value = default;
+                return false;
+            }
+
+            var last = _history[^1];
+            key = last.key;
+            value = last.value;
+            return true;
+        }
+
+        public void SetReliable(uint id, T value, bool copy)
+        {
+            ClearHistory();
+            _history.Add(new Entry { key = id, value = copy ? Packer.Copy(value) : value, enterTime = Time.unscaledTime });
         }
 
         public bool TryGetValueAtIndex(int id, out T o)
@@ -219,7 +298,7 @@ namespace PurrNet.Modules
             if (index < _history.Count && _history[index].key == id)
             {
                 var old = _history[index];
-                if (old.value is IDisposable disposable)
+                if (canContainDisposable && old.value is IDisposable disposable)
                     disposable.Dispose();
                 _history[index] = new Entry { key = id, value = Packer.Copy(newValue), enterTime = Time.unscaledTime };
             }

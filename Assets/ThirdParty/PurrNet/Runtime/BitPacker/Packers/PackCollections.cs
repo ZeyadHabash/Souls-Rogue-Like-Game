@@ -200,14 +200,23 @@ namespace PurrNet.Packing
             if (!hasValue)
                 return;
 
-            int length = Packer<Size>.Read(packer);
+            int length = DeserializationLimits.ValidateCollectionLength<T>(Packer<Size>.Read(packer).value);
             value = DisposableArray<T>.Create(length);
 
-            for (int i = 0; i < length; i++)
+            try
             {
-                T item = default;
-                Packer<T>.Read(packer, ref item);
-                value[i] = item;
+                for (int i = 0; i < length; i++)
+                {
+                    T item = default;
+                    Packer<T>.Read(packer, ref item);
+                    value[i] = item;
+                }
+            }
+            catch
+            {
+                value.Dispose();
+                value = default;
+                throw;
             }
         }
 
@@ -243,7 +252,8 @@ namespace PurrNet.Packing
             long length = default;
 
             packer.ReadInteger(ref length, 31);
-            value = DisposableHashSet<T>.Create((int)length);
+            DeserializationLimits.ValidateCollectionLength<T>(length);
+            value = DisposableHashSet<T>.Create(DeserializationLimits.ClampCapacity(packer, (int)length));
 
             for (int i = 0; i < length; i++)
             {
@@ -285,8 +295,9 @@ namespace PurrNet.Packing
 
             packer.ReadInteger(ref length, 31);
 
+            DeserializationLimits.ValidateCollectionLength<T>(length);
             if (value == null)
-                value = new Queue<T>((int)length);
+                value = new Queue<T>(DeserializationLimits.ClampCapacity(packer, (int)length));
             else value.Clear();
 
             for (int i = 0; i < length; i++)
@@ -329,8 +340,9 @@ namespace PurrNet.Packing
 
             packer.ReadInteger(ref length, 31);
 
+            DeserializationLimits.ValidateCollectionLength<T>(length);
             if (value == null)
-                value = new Stack<T>((int)length);
+                value = new Stack<T>(DeserializationLimits.ClampCapacity(packer, (int)length));
             else value.Clear();
 
             for (int i = 0; i < length; i++)
@@ -376,8 +388,9 @@ namespace PurrNet.Packing
 
             packer.ReadInteger(ref length, 31);
 
+            DeserializationLimits.ValidateCollectionLength<KeyValuePair<K, V>>(length);
             if (value == null)
-                value = new Dictionary<K, V>((int)length);
+                value = new Dictionary<K, V>(DeserializationLimits.ClampCapacity(packer, (int)length));
             else value.Clear();
 
             for (int i = 0; i < length; i++)
@@ -407,7 +420,7 @@ namespace PurrNet.Packing
             if (!areEqual)
                 WriteList(packer, newvalue);
 
-            return areEqual;
+            return !areEqual;
         }
 
         private static void ReadDeltaArray<T>(BitPacker packer, T[] oldvalue, ref T[] value)
@@ -464,8 +477,9 @@ namespace PurrNet.Packing
 
             packer.ReadInteger(ref length, 31);
 
+            DeserializationLimits.ValidateCollectionLength<T>(length);
             if (value == null)
-                value = new HashSet<T>((int)length);
+                value = new HashSet<T>(DeserializationLimits.ClampCapacity(packer, (int)length));
             else value.Clear();
 
             for (int i = 0; i < length; i++)
@@ -517,8 +531,9 @@ namespace PurrNet.Packing
 
             packer.ReadInteger(ref length, 31);
 
+            DeserializationLimits.ValidateCollectionLength<T>(length);
             if (value == null)
-                value = new List<T>((int)length);
+                value = new List<T>(DeserializationLimits.ClampCapacity(packer, (int)length));
             else value.Clear();
 
             for (int i = 0; i < length; i++)
@@ -551,6 +566,7 @@ namespace PurrNet.Packing
                 return;
             }
 
+            DeserializationLimits.ValidateCollectionLength<T>(length);
             if (value == null)
                 value = new T[length];
             else if (value.Length != length)

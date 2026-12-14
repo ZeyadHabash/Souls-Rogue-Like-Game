@@ -2,6 +2,7 @@ using UnityEngine;
 using PurrNet.Logging;
 using PurrNet.Modules;
 using System;
+using System.Runtime.CompilerServices;
 using JetBrains.Annotations;
 using PurrNet.Packing;
 using PurrNet.Transports;
@@ -10,7 +11,7 @@ using PurrNet.Utils;
 namespace PurrNet
 {
     [Serializable]
-    public class SyncVar<T> : NetworkModule, ISerializationCallbackReceiver, ITickListener
+    public partial class SyncVar<T> : NetworkModule, ISerializationCallbackReceiver, ITickListener
     {
         private TickManager _tickManager;
 
@@ -51,7 +52,15 @@ namespace PurrNet
             get => _value;
             set
             {
-                if (PurrEquality<T>.Default.Equals(value, _value))
+                ulong? hash = null;
+
+                if (_hashValue)
+                {
+                    _valueHash ??= HashValue(_value);
+                    hash = HashValue(value);
+                }
+
+                if (hash == _valueHash && PurrEquality<T>.Default.Equals(value, _value))
                     return;
 
                 if (isSpawned && !isControllingSyncVar)
@@ -68,6 +77,8 @@ namespace PurrNet
 
                 var oldValue = _value;
                 _value = value;
+                _valueHash = hash;
+                RecordedChanged();
                 _ignoreServerUpdates = true;
 
                 SetDirty();
@@ -86,6 +97,7 @@ namespace PurrNet
             _id = 0;
             _ignoreServerUpdates = false;
             _value = _initialValue;
+            _valueHash = null;
         }
 
         public override void OnOwnerDisconnected(PlayerID ownerId)
@@ -142,6 +154,7 @@ namespace PurrNet
         public override void OnInitializeModules()
         {
             InvalidateIsController();
+            UpdateValueHash();
         }
 
         public override void OnEarlySpawn()
@@ -249,6 +262,18 @@ namespace PurrNet
             if (!parent.isFullySpawned)
                 return;
 
+            // The connection can stop while the identity is still spawned (despawning is deferred to
+            // the network tick). Nothing can be sent then, and the SendToServer branch would log
+            // "RPCModule is missing for client". Drop the pending update and stop ticking.
+            if (!isServer && !isClient)
+            {
+                _isDirty = false;
+                _wasLastDirty = false;
+                _sentLastTick = false;
+                UnsubscribeFromTickManager();
+                return;
+            }
+
             if (_isDirty)
             {
                 float time = Time.time;
@@ -294,8 +319,24 @@ namespace PurrNet
 
         private bool _sentLastTick;
 
-        [SerializeField, HideInInspector]
         private T _initialValue;
+
+        private static readonly bool _hashValue = RuntimeHelpers.IsReferenceOrContainsReferences<T>() && typeof(T) != typeof(string);
+
+        private ulong? _valueHash;
+
+        private static ulong HashValue(T value)
+        {
+            using var packer = BitPackerPool.Get();
+            Packer<T>.Write(packer, value);
+            return packer.GetDeterministicHash64();
+        }
+
+        private void UpdateValueHash()
+        {
+            if (_hashValue)
+                _valueHash = HashValue(_value);
+        }
 
         public SyncVar(T initialValue = default, float sendIntervalInSeconds = 0f, bool ownerAuth = false, bool ownerOnly = false)
         {
@@ -329,6 +370,8 @@ namespace PurrNet
             if (!Packer.Transform(ref _value, newValue))
                 return;
 
+            RecordedChanged();
+            UpdateValueHash();
             TriggerEvents(oldValue);
         }
 
@@ -394,6 +437,8 @@ namespace PurrNet
             if (!Packer.Transform(ref _value, newValue))
                 return;
 
+            RecordedChanged();
+            UpdateValueHash();
             TriggerEvents(oldValue);
         }
 

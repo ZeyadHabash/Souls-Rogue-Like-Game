@@ -1,0 +1,9 @@
+fileFormatVersion: 2
+guid: c570706d60a84febb86c409b4fa6a7b6
+AssetOrigin:
+  serializedVersion: 1
+  productId: 297320
+  packageName: 'PurrNet: Multiplayer Networking'
+  packageVersion: v1.26.1
+  assetPath: Assets/ThirdParty/PurrNet/Addons/Steam/Runtime/AssemblyInfo.cs
+  uploadId: 1070770

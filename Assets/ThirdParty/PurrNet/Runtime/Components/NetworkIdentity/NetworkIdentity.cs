@@ -13,6 +13,7 @@ namespace PurrNet
     public delegate void NidParentChanged(NetworkIdentity oldParent, NetworkIdentity newParent);
 
     [DefaultExecutionOrder(-1000)]
+    [PackerDependencies(typeof(NetworkID), typeof(SceneID))]
     public partial class NetworkIdentity : MonoBehaviour
     {
         [SerializeField, HideInInspector] private bool _isSetup;
@@ -35,13 +36,13 @@ namespace PurrNet
 
         [SerializeField, HideInInspector] private List<NetworkIdentity> _directChildren;
 
-        private NetworkIdentity[] _siblingIdentities;
+        [NonSerialized] private NetworkIdentity[] _siblingIdentities;
 
         internal NetworkIdentity[] siblingIdentities
         {
             get
             {
-                if (_siblingIdentities != null)
+                if (_siblingIdentities is { Length: > 0 })
                     return _siblingIdentities;
 
                 var siblings = GetComponents<NetworkIdentity>();
@@ -304,7 +305,7 @@ namespace PurrNet
 
         public bool isClient => isSpawned && networkManager.isClient;
 
-        public bool isClientAndObserving => isClient && _observers.Contains(localPlayerForced);
+        public bool isClientAndObserving => isClient && _observerSet.Contains(localPlayerForced);
 
         public bool isHost => isSpawned && networkManager.isHost;
 
@@ -409,6 +410,7 @@ namespace PurrNet
         /// </summary>
         public PlayerID? localPlayer
         {
+            [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
             get
             {
                 if (_localPlayer.HasValue)
@@ -432,9 +434,16 @@ namespace PurrNet
         public PlayerID localPlayerForced => localPlayer ?? default;
 
         private readonly List<PlayerID> _observers = new List<PlayerID>(4);
-        private List<PlayerID> _pendingObservers;
+
+        // Mirrors _observers for membership checks, which run once per observer of every spawn.
+        private readonly HashSet<PlayerID> _observerSet = new HashSet<PlayerID>();
+        [System.NonSerialized] private List<PlayerID> _pendingObservers;
+        [System.NonSerialized] private List<PlayerID> _mutedObservers;
 
         public IReadOnlyList<PlayerID> observers => _observers;
+
+        /// <summary>Goes up whenever <see cref="observers"/> changes.</summary>
+        internal int observersVersion;
 
         internal IReadOnlyList<PlayerID> pendingObservers =>
             _pendingObservers != null ? _pendingObservers : Array.Empty<PlayerID>();
@@ -443,10 +452,23 @@ namespace PurrNet
 
         internal bool pendingObserverStorageAllocated => _pendingObservers != null;
 
-        public bool IsObserver(PlayerID player) => _observers.Contains(player);
+        public bool IsObserver(PlayerID player) => _observerSet.Contains(player);
+
+        internal bool TryGetSendTarget(PlayerID observer, bool skipOwner, out PlayerID target)
+        {
+            target = observer;
+
+            if (observer == localPlayer)
+            {
+                target = PlayerID.hostView;
+                return isServer && networkManager.keepsHostView;
+            }
+
+            return !skipOwner || observer != owner;
+        }
 
         internal bool IsObserverOrPending(PlayerID player) =>
-            _observers.Contains(player) || _pendingObservers?.Contains(player) == true;
+            _observerSet.Contains(player) || _pendingObservers?.Contains(player) == true;
 
         private void ReleasePendingObserversIfEmpty()
         {
@@ -939,14 +961,37 @@ namespace PurrNet
         [ContextMenu("PurrNet/Despawn"), PurrContextButton]
         public void Despawn()
         {
+            Despawn(false, 0f);
+        }
+
+        public bool isDestroyingAsync { get; private set; }
+
+        internal void Despawn(bool destroyAsync, float msPerFrame)
+        {
             if (isSpawned)
             {
                 if (_serverHierarchy != null)
-                    _serverHierarchy.Despawn(gameObject, false, false);
-                else _clientHierarchy?.Despawn(gameObject, false, false);
+                    _serverHierarchy.Despawn(gameObject, false, false, destroyAsync, msPerFrame);
+                else _clientHierarchy?.Despawn(gameObject, false, false, destroyAsync, msPerFrame);
             }
-            else if (!isInPool)
-                UnityProxy.DestroyDirectly(gameObject);
+            else if (!isInPool && !isDestroyingAsync)
+            {
+                if (destroyAsync)
+                    AsyncDestroyer.Enqueue(gameObject, msPerFrame);
+                else UnityProxy.DestroyDirectly(gameObject);
+            }
+        }
+
+        internal void PrepareForAsyncDestroy()
+        {
+            if (_parent)
+                _parent.RemoveDirectChild(this);
+
+            _parent = null;
+            _directChildren?.Clear();
+            _idServer = null;
+            _idClient = null;
+            isDestroyingAsync = true;
         }
 
         /// <summary>
@@ -999,9 +1044,9 @@ namespace PurrNet
             _cachedHasConnectedOwner = false;
             _moduleId = 0;
             _modules.Clear();
+            _nullModules?.Clear();
             _externalModulesView.Clear();
             _tickables.Clear();
-            _visitiblityRules = null;
             _spawnedCount = 0;
             _onSpawnedQueue?.Clear();
             _serverSceneEvents = null;
@@ -1017,6 +1062,7 @@ namespace PurrNet
             _whitelist.Clear();
             _blacklist.Clear();
             _whiteBlackDirtyPlayers.Clear();
+            _mutedObservers?.Clear();
         }
 
         private void OnChildDespawned(NetworkIdentity networkIdentity)
@@ -1053,6 +1099,7 @@ namespace PurrNet
             if (!wasAlreadySpawned)
             {
                 _modules.Clear();
+                _nullModules?.Clear();
                 _externalModulesView.Clear();
                 _moduleId = 0;
 
@@ -1555,6 +1602,7 @@ namespace PurrNet
             {
                 _externalModulesView.Clear();
                 _modules.Clear();
+                _nullModules?.Clear();
             }
         }
 
@@ -1870,6 +1918,8 @@ namespace PurrNet
         internal void ClearObservers()
         {
             _observers.Clear();
+            _observerSet.Clear();
+            observersVersion++;
             ReleasePendingObservers();
         }
 

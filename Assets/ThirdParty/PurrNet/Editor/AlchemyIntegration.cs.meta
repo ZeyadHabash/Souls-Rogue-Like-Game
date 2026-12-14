@@ -1,0 +1,9 @@
+fileFormatVersion: 2
+guid: c508dcbb72f14602a3759e436de3950f
+AssetOrigin:
+  serializedVersion: 1
+  productId: 297320
+  packageName: 'PurrNet: Multiplayer Networking'
+  packageVersion: v1.26.1
+  assetPath: Assets/ThirdParty/PurrNet/Editor/AlchemyIntegration.cs
+  uploadId: 1070770

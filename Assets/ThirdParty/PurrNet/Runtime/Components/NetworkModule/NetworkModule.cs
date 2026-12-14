@@ -11,9 +11,14 @@ using PurrNet.Profiler;
 namespace PurrNet
 {
     [Serializable]
-    public class NetworkModule
+    [PackerDependencies(typeof(NetworkIdentity), typeof(byte))]
+    public partial class NetworkModule
     {
         public NetworkIdentity parent { get; private set; }
+
+        partial void OnRecordedChanged();
+
+        internal void RecordedChanged() => OnRecordedChanged();
 
         [UsedImplicitly] public string name { get; private set; }
 
@@ -52,7 +57,7 @@ namespace PurrNet
         /// </summary>
         public virtual bool ownerOnly => false;
 
-        private List<PlayerID> _ownerOnlyObservers;
+        [System.NonSerialized] private List<PlayerID> _ownerOnlyObservers;
 
         /// <summary>
         /// The observers this module is allowed to send to.
@@ -315,7 +320,11 @@ namespace PurrNet
             }
 
             if (signature.runLocally && cachedOwner.Value == networkManager.localPlayer)
+            {
+                if (isServer && networkManager.keepsHostView)
+                    players.Add(PlayerID.hostView);
                 return players;
+            }
 
             var all = parent.observers;
 

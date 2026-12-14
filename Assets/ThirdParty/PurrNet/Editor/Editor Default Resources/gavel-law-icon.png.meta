@@ -4,9 +4,9 @@ AssetOrigin:
   serializedVersion: 1
   productId: 297320
   packageName: 'PurrNet: Multiplayer Networking'
-  packageVersion: v1.23.0
-  assetPath: Assets/PurrNet/Editor/Editor Default Resources/gavel-law-icon.png
-  uploadId: 994588
+  packageVersion: v1.26.1
+  assetPath: Assets/ThirdParty/PurrNet/Editor/Editor Default Resources/gavel-law-icon.png
+  uploadId: 1070770
 TextureImporter:
   internalIDToNameTable:
   - first:
@@ -163,3 +163,4 @@ TextureImporter:
   userData: 
   assetBundleName: 
   assetBundleVariant: 
+  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}

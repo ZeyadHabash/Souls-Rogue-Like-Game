@@ -23,7 +23,7 @@ namespace PurrNet.Packing
                     if (x is null) return y is null;
                     if (y is null) return false;
                 }
-                return x.PurrEquals(y);
+                return x!.PurrEquals(y);
             }
 
             public int GetHashCode(D obj) => EqualityComparer<D>.Default.GetHashCode(obj);
@@ -52,6 +52,16 @@ namespace PurrNet.Packing
                 Unsafe.AsPointer(ref b),
                 Unsafe.SizeOf<T>()
             ) == 0;
+        }
+
+        /// <summary>
+        /// Bitwise comparison of <paramref name="count"/> consecutive elements, for T without references.
+        /// </summary>
+        internal static unsafe bool MemEquals(ref T a, ref T b, int count)
+        {
+            fixed (byte* pa = &Unsafe.As<T, byte>(ref a))
+            fixed (byte* pb = &Unsafe.As<T, byte>(ref b))
+                return UnsafeUtility.MemCmp(pa, pb, (long)count * Unsafe.SizeOf<T>()) == 0;
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining), UsedByIL]

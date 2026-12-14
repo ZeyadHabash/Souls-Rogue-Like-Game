@@ -1,0 +1,9 @@
+fileFormatVersion: 2
+guid: 5e7fd1f698a871f44abe99f7d95e94c9
+AssetOrigin:
+  serializedVersion: 1
+  productId: 297320
+  packageName: 'PurrNet: Multiplayer Networking'
+  packageVersion: v1.26.1
+  assetPath: Assets/ThirdParty/PurrNet/Runtime/Transports/PurrRelayPing.jslib
+  uploadId: 1070770

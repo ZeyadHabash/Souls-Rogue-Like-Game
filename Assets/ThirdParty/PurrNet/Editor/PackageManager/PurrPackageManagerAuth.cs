@@ -1,201 +1,40 @@
 using System;
-using System.Net;
-using System.Threading;
-using UnityEditor;
-using UnityEngine;
+using PurrNet.Essentials;
 
 namespace PurrNet.Editor
 {
     public static class PurrPackageManagerAuth
     {
-        private const string PrefKey = "PurrNet_PackageManager_ApiKey";
-        private const string LoginBaseUrl = "https://purrnet.dev/auth/unity";
+        internal static int LoginAttempt => PurrAuth.loginAttempt;
 
-        private static HttpListener _listener;
-        private static Thread _listenerThread;
-
-        public static event Action onAuthChanged;
-
-        public static string GetApiKey()
+        public static event Action onAuthChanged
         {
-            return EditorPrefs.GetString(PrefKey, "");
+            add => PurrAuth.onAuthChanged += value;
+            remove => PurrAuth.onAuthChanged -= value;
         }
 
-        public static void SetApiKey(string key)
-        {
-            EditorPrefs.SetString(PrefKey, key);
-            onAuthChanged?.Invoke();
-        }
+        public static string GetApiKey() => PurrAuth.GetApiKey();
 
-        public static void ClearApiKey()
-        {
-            EditorPrefs.DeleteKey(PrefKey);
-            onAuthChanged?.Invoke();
-        }
+        public static void SetApiKey(string key) => PurrAuth.SetApiKey(key);
 
-        public static bool HasApiKey()
-        {
-            return !string.IsNullOrEmpty(GetApiKey());
-        }
+        public static void ClearApiKey() => PurrAuth.ClearApiKey();
 
-        public static bool IsLoggedIn => HasApiKey();
+        public static bool HasApiKey() => PurrAuth.HasApiKey();
 
-        public static bool TryGetApiKey(out string apiKey)
-        {
-            apiKey = GetApiKey();
-            return !string.IsNullOrEmpty(apiKey);
-        }
+        public static bool IsLoggedIn => PurrAuth.isLoggedIn;
 
-        public static void Login()
-        {
-            if (_listener != null)
-            {
-                StopListener();
-            }
+        public static bool TryGetApiKey(out string apiKey) => PurrAuth.TryGetApiKey(out apiKey);
 
-            int port = GetAvailablePort();
-            _listener = new HttpListener();
-            _listener.Prefixes.Add($"http://localhost:{port}/");
+        public static void Login() => PurrAuth.Login();
 
-            try
-            {
-                _listener.Start();
-            }
-            catch (Exception e)
-            {
-                Debug.LogError($"[PurrNet] Failed to start auth listener: {e.Message}");
-                _listener = null;
-                return;
-            }
+        public static void PasteApiKey() => PurrAuth.PasteApiKey();
 
-            _listenerThread = new Thread(() => ListenForCallback(port))
-            {
-                IsBackground = true,
-                Name = "PurrNet Auth Listener"
-            };
-            _listenerThread.Start();
+        public static void Logout() => PurrAuth.Logout();
 
-            var url = $"{LoginBaseUrl}?port={port}";
-            Application.OpenURL(url);
-        }
+        public static void DrawLoginButton() => PurrAuth.DrawLoginButton();
 
-        public static void Logout()
-        {
-            ClearApiKey();
-        }
+        public static void DrawLoginButton(float width, float height) => PurrAuth.DrawLoginButton(width, height);
 
-        public static void DrawLoginButton()
-        {
-            if (HasApiKey())
-            {
-                if (GUILayout.Button("Logout", GUILayout.Height(20), GUILayout.Width(60)))
-                    Logout();
-            }
-            else
-            {
-                if (GUILayout.Button("Login", GUILayout.Height(20), GUILayout.Width(60)))
-                    Login();
-            }
-        }
-
-        public static void DrawLoginButton(float width, float height)
-        {
-            if (HasApiKey())
-            {
-                if (GUILayout.Button("Logout", GUILayout.Height(height), GUILayout.Width(width)))
-                    Logout();
-            }
-            else
-            {
-                if (GUILayout.Button("Login", GUILayout.Height(height), GUILayout.Width(width)))
-                    Login();
-            }
-        }
-
-        private static void ListenForCallback(int port)
-        {
-            try
-            {
-                while (_listener is { IsListening: true })
-                {
-                    var context = _listener.GetContext();
-                    var request = context.Request;
-
-                    // Add CORS headers for the website fetch
-                    context.Response.AddHeader("Access-Control-Allow-Origin", "*");
-                    context.Response.AddHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
-
-                    // Handle CORS preflight
-                    if (request.HttpMethod == "OPTIONS")
-                    {
-                        context.Response.StatusCode = 204;
-                        context.Response.OutputStream.Close();
-                        continue;
-                    }
-
-                    var key = request.QueryString["key"];
-                    bool success = !string.IsNullOrEmpty(key);
-
-                    if (success)
-                    {
-                        EditorApplication.delayCall += () =>
-                        {
-                            SetApiKey(key);
-                        };
-                    }
-
-                    var body = success ? "ok" : "missing key";
-                    var buffer = System.Text.Encoding.UTF8.GetBytes(body);
-                    context.Response.ContentType = "text/plain";
-                    context.Response.StatusCode = success ? 200 : 400;
-                    context.Response.ContentLength64 = buffer.Length;
-                    context.Response.OutputStream.Write(buffer, 0, buffer.Length);
-                    context.Response.OutputStream.Close();
-
-                    if (success)
-                        break;
-                }
-            }
-            catch (HttpListenerException)
-            {
-                // Listener was stopped, expected
-            }
-            catch (ObjectDisposedException)
-            {
-                // Listener was disposed, expected
-            }
-            catch (Exception e)
-            {
-                Debug.LogError($"[PurrNet] Auth listener error: {e.Message}");
-            }
-            finally
-            {
-                StopListener();
-            }
-        }
-
-        private static void StopListener()
-        {
-            try
-            {
-                _listener?.Stop();
-                _listener?.Close();
-            }
-            catch
-            {
-                // ignore cleanup errors
-            }
-            _listener = null;
-            _listenerThread = null;
-        }
-
-        private static int GetAvailablePort()
-        {
-            var listener = new System.Net.Sockets.TcpListener(IPAddress.Loopback, 0);
-            listener.Start();
-            int port = ((IPEndPoint)listener.LocalEndpoint).Port;
-            listener.Stop();
-            return port;
-        }
+        internal static void CancelLogin() => PurrAuth.CancelLogin();
     }
 }

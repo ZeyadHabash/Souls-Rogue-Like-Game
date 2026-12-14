@@ -1,0 +1,9 @@
+fileFormatVersion: 2
+guid: 77ae73c5108d4e8b8e4fb9b7812da686
+AssetOrigin:
+  serializedVersion: 1
+  productId: 297320
+  packageName: 'PurrNet: Multiplayer Networking'
+  packageVersion: v1.26.1
+  assetPath: Assets/ThirdParty/PurrNet/Runtime/UnityProxy/AsyncDestroyer.cs
+  uploadId: 1070770

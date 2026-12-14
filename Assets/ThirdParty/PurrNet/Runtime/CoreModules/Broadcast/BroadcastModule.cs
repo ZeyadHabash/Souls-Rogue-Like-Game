@@ -8,7 +8,8 @@ using PurrNet.Utils;
 
 namespace PurrNet.Modules
 {
-    public class BroadcastModule : INetworkModule, IDataListener, IConnectionListener, IFixedUpdate,
+    [PackerDependencies]
+    public partial class BroadcastModule : INetworkModule, IDataListener, IConnectionListener, IFixedUpdate,
         IPromoteToServerModule
     {
         public const int MAX_HEADER_SIZE = 5;
@@ -29,6 +30,7 @@ namespace PurrNet.Modules
         static readonly FragmentationLayer.FragmentCallback<FragmentSendState> _sendFragment = SendFragment;
 
         private readonly ITransport _transport;
+        private readonly PurrTransport _relayTransport;
         private readonly INetworkManager _networkManager;
         private readonly FragmentationLayer _fragmentation = new FragmentationLayer();
 
@@ -73,6 +75,7 @@ namespace PurrNet.Modules
         public BroadcastModule(INetworkManager manager, bool asServer)
         {
             _transport = manager.rawTransport;
+            _relayTransport = _transport as PurrTransport;
             _networkManager = manager;
             _asServer = asServer;
             _fragmentation.onMessageDropped = OnFragmentedMessageDropped;
@@ -352,6 +355,7 @@ namespace PurrNet.Modules
         {
             AssertIsServer("Cannot send data to all clients from client.");
 
+            RecordSent(default, in data, true);
             var byteData = GetData(data);
 #if UNITY_EDITOR || PURR_RUNTIME_PROFILING
             var type = typeof(T);
@@ -379,6 +383,7 @@ namespace PurrNet.Modules
         {
             AssertIsServer("Cannot send data to player from client.");
 
+            RecordSent(conn, in data, false);
             var byteData = GetData(data);
 #if UNITY_EDITOR || PURR_RUNTIME_PROFILING
             var type = typeof(T);
@@ -396,6 +401,7 @@ namespace PurrNet.Modules
         {
             AssertIsServer("Cannot send data to player from client.");
 
+            RecordSent(conn, in data);
             var byteData = GetData(data);
 #if UNITY_EDITOR || PURR_RUNTIME_PROFILING
             var type = typeof(T);
@@ -417,6 +423,28 @@ namespace PurrNet.Modules
 
             for (var i = 0; i < conn.Count; i++)
                 OnSent<T>(conn[i]);
+        }
+
+        internal bool keepsHostView => _asServer && _relayTransport && _relayTransport.relayKeepsHostView;
+
+        internal void SendToHostView<T>(T data, Channel method, PlayersManager players)
+        {
+            if (keepsHostView && players.TryGetHostViewConnection(out var conn))
+                SendToHostView(conn, data, method);
+        }
+
+        internal void SendToHostView<T>(Connection conn, T data, Channel method = Channel.ReliableOrdered)
+        {
+            if (!keepsHostView)
+                return;
+
+            try
+            {
+                _relayTransport.SendForRelayToKeep(conn, GetData(data), method);
+            }
+            catch
+            {
+            }
         }
 
         public void SendToServer<T>(T data, Channel method = Channel.ReliableOrdered,
@@ -512,8 +540,13 @@ namespace PurrNet.Modules
             var fragment = new ByteData(data.data, data.offset + FRAGMENT_FRAME_PREFIX,
                 data.length - FRAGMENT_FRAME_PREFIX);
             bool sequenced = channel == Channel.UnreliableSequenced;
-            if (_fragmentation.Receive(conn.connectionId, (byte)channel, sequenced, fragment, out var assembled))
-                ProcessData(conn, assembled);
+            if (!_fragmentation.Receive(conn.connectionId, (byte)channel, sequenced, fragment, out var assembled))
+                return;
+
+            if (assembled.length >= sizeof(uint) && ReadUInt32(assembled.data, assembled.offset) == _fragmentFrameTypeId)
+                return;
+
+            ProcessData(conn, assembled);
         }
 
         public void FixedUpdate()
@@ -571,6 +604,8 @@ namespace PurrNet.Modules
         {
             var startPos = packer.positionInBits;
 
+            RecordReceiving(true);
+
             if (_actions.TryGetValue(hash, out var actions))
             {
                 for (int i = 0; i < actions.Count; i++)
@@ -581,7 +616,14 @@ namespace PurrNet.Modules
             }
 
             onRawDataReceived?.Invoke(conn, hash, packer);
+            RecordReceiving(false);
         }
+
+        partial void RecordSent<T>(Connection conn, in T data, bool toAll);
+
+        partial void RecordSent<T>(IReadOnlyList<Connection> conn, in T data);
+
+        partial void RecordReceiving(bool begin);
 
         public void PromoteToServerModule()
         {

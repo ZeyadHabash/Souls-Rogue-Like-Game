@@ -1,0 +1,9 @@
+fileFormatVersion: 2
+guid: c61d9ccf08a84a40955a5f181d70c757
+AssetOrigin:
+  serializedVersion: 1
+  productId: 297320
+  packageName: 'PurrNet: Multiplayer Networking'
+  packageVersion: v1.26.1
+  assetPath: Assets/ThirdParty/PurrNet/Editor/PurrButtonEditor.cs
+  uploadId: 1070770

@@ -1,3 +1,1267 @@
+## [1.26.1](https://github.com/PurrNet/PurrNet/compare/v1.26.0...v1.26.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* Host view relay handling ([221ba44](https://github.com/PurrNet/PurrNet/commit/221ba44f7e10c8c7d1c42e3deaf5cf3c517bce46))
+* Network Transform anchor skipping at low FPS ([afd7c74](https://github.com/PurrNet/PurrNet/commit/afd7c74b9964c432f55a2438def4abb09e70e93b))
+* Network Transform tolerance threshold. ([133992c](https://github.com/PurrNet/PurrNet/commit/133992c9c0ed8e8efb0dede1d2f4ece8f9f2e798))
+* non-owned NetworkRigidbody copies can fall asleep once settled on the authority's pose ([2f363a6](https://github.com/PurrNet/PurrNet/commit/2f363a6a9d79155d94d42e20a7cc59cd949a734c))
+
+## [1.26.1-beta.4](https://github.com/PurrNet/PurrNet/compare/v1.26.1-beta.3...v1.26.1-beta.4) (2026-12-02)
+
+
+### Bug Fixes
+
+* Host view relay handling ([221ba44](https://github.com/PurrNet/PurrNet/commit/221ba44f7e10c8c7d1c42e3deaf5cf3c517bce46))
+
+## [1.26.1-beta.3](https://github.com/PurrNet/PurrNet/compare/v1.26.1-beta.2...v1.26.1-beta.3) (2026-12-01)
+
+
+### Bug Fixes
+
+* Network Transform anchor skipping at low FPS ([afd7c74](https://github.com/PurrNet/PurrNet/commit/afd7c74b9964c432f55a2438def4abb09e70e93b))
+
+## [1.26.1-beta.2](https://github.com/PurrNet/PurrNet/compare/v1.26.1-beta.1...v1.26.1-beta.2) (2026-11-30)
+
+
+### Bug Fixes
+
+* Network Transform tolerance threshold. ([133992c](https://github.com/PurrNet/PurrNet/commit/133992c9c0ed8e8efb0dede1d2f4ece8f9f2e798))
+
+## [1.26.1-beta.1](https://github.com/PurrNet/PurrNet/compare/v1.26.0...v1.26.1-beta.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* non-owned NetworkRigidbody copies can fall asleep once settled on the authority's pose ([2f363a6](https://github.com/PurrNet/PurrNet/commit/2f363a6a9d79155d94d42e20a7cc59cd949a734c))
+
+# [1.26.0](https://github.com/PurrNet/PurrNet/compare/v1.25.0...v1.26.0) (2026-11-27)
+
+
+### Bug Fixes
+
+* a client that still has to load an addressable prefab is no longer sent that object's children ahead of it ([67fde9e](https://github.com/PurrNet/PurrNet/commit/67fde9ee468a63504fb636d605130696f34b7d55))
+* a hard correction on a kinematic NetworkRigidbody no longer launches the bodies it lands next to ([feaf843](https://github.com/PurrNet/PurrNet/commit/feaf843873caf49c6f188ecfcd5bf34437bfd408))
+* a LoadSceneMode.Single load forgets every additive scene instead of every other one ([#345](https://github.com/PurrNet/PurrNet/issues/345)) ([417fb2c](https://github.com/PurrNet/PurrNet/commit/417fb2c3fa53cfc6109552b743b1ecbdd3fb9fb0))
+* assign proper version in the assembly definitions ([b90d204](https://github.com/PurrNet/PurrNet/commit/b90d204bc71230428e33499d3e9d1ac3ed15b1df))
+* avoid crash on quit with lingering process patch on CoreCLR ([b87d1b3](https://github.com/PurrNet/PurrNet/commit/b87d1b316267c3e3f25f46bc2b9190b328ec0bdb))
+* avoid per-wait Socket.Select allocations in threaded receive ([e2c7161](https://github.com/PurrNet/PurrNet/commit/e2c71618bb0c78f7e8624a5da12bc28991416c55))
+* BandwidthProfilerToFile keeps the newest samples when trimming the file instead of wiping it ([05dfb83](https://github.com/PurrNet/PurrNet/commit/05dfb83ce4af22f1053bbbd22fc2b3756b53515d))
+* BitPacker.WriteInteger asserts only when the value is outside its range ([739858b](https://github.com/PurrNet/PurrNet/commit/739858b3d44f04d2ff87df10c4c714e6faeaeaa2))
+* clean up leftover modules when a host migration is aborted ([36aca40](https://github.com/PurrNet/PurrNet/commit/36aca40d32c1638bceed1e142bc0e428c56790c1))
+* clear compile error when Steamworks.NET and Facepunch.Steamworks are both installed ([a33667a](https://github.com/PurrNet/PurrNet/commit/a33667aa659a92a27f138beb39e57a88d2d10c21))
+* clearer missing module errors ([892eec1](https://github.com/PurrNet/PurrNet/commit/892eec1d4846488e046cca6a483f04e23d831156))
+* compatibility with unity 7 ([616cfb6](https://github.com/PurrNet/PurrNet/commit/616cfb60c1ef63d24329f174383b508c46223d50))
+* Conditional essentials updater ([6a395ba](https://github.com/PurrNet/PurrNet/commit/6a395ba4e433c5d5c6c0ec4f0d0cb7c6d3917f88))
+* Delta compression baseline ID ([01e4660](https://github.com/PurrNet/PurrNet/commit/01e466031a8a1dbef834ff3146c226b2caad159f))
+* delta module cleanup ([edd63d8](https://github.com/PurrNet/PurrNet/commit/edd63d8e01548cf81d6ca1143272fcda9acdeb8b))
+* Delta module shared baseline w. context ([c686a26](https://github.com/PurrNet/PurrNet/commit/c686a26b6b21bfb517a7796f81d751639c140b3d))
+* despawn scene objects on disconnect even when cleanupSpawnedObjects is off ([90f5853](https://github.com/PurrNet/PurrNet/commit/90f5853a6b9edcc86ee39395569691d58e439a5e))
+* ensure module is value before returning true ([64b6c9f](https://github.com/PurrNet/PurrNet/commit/64b6c9fed84394c2940a0cac42b986723caaec67))
+* host migration can be cancelled or time-limited, and leaves the manager reusable ([#331](https://github.com/PurrNet/PurrNet/issues/331)) ([5eb20ab](https://github.com/PurrNet/PurrNet/commit/5eb20ab830b856137213367d675cd4b48eb95034))
+* if spawn packet fails to send kick players isntead of allowing them ([2d824d0](https://github.com/PurrNet/PurrNet/commit/2d824d07ee80345cf0199f4799527659babc9238))
+* kicked clients can no longer re-authenticate before their connection closes ([f46fcae](https://github.com/PurrNet/PurrNet/commit/f46fcae4655b0f9bac61435c6da8d15a899bd948))
+* let callers capture rollback colliders at a chosen tick and interpolate across one-sided history gaps ([517fc65](https://github.com/PurrNet/PurrNet/commit/517fc65ec7029b83b472006e9ce55e08ed33711a))
+* listen host no longer logs a HierarchyPool error on shutdown after despawning a scene object ([c6a6125](https://github.com/PurrNet/PurrNet/commit/c6a6125813308b6d16e78cd2be15cbe6f4e075ba))
+* malformed packets from a client can no longer crash the server or act with permissions it does not have ([f989846](https://github.com/PurrNet/PurrNet/commit/f9898467eb90f2145bef1cc14dc2f28c4e257983))
+* mark the host loaded when added to an already loaded private scene ([61790ff](https://github.com/PurrNet/PurrNet/commit/61790ffe589295dbb632184020afd322ae079bc6))
+* migrate match service ([5f5fc68](https://github.com/PurrNet/PurrNet/commit/5f5fc6824a70a1d5bb951a57b6c6ad0419aed7d6))
+* Moved essentials ([ebf5040](https://github.com/PurrNet/PurrNet/commit/ebf5040416889f70900dce0ef05c02b2cec521c2))
+* NetworkIdentity inspector uses UI Toolkit when no inspector integration is installed, so UITK property drawers work ([f6f748c](https://github.com/PurrNet/PurrNet/commit/f6f748cf184c341c58664b82a8667cb924008919))
+* NetworkOwnershipToggle migrates legacy toggle arrays without an IndexOutOfRangeException ([d50ffbb](https://github.com/PurrNet/PurrNet/commit/d50ffbb879869241c72ce6ef7331267dc851bda0))
+* NetworkRecorder records mesh colliders without Read/Write as meshes instead of boxes ([bcbe23b](https://github.com/PurrNet/PurrNet/commit/bcbe23bbe193a0ec9c66efb80bb9def1eb39d330))
+* NT being worse with bots (fake players) ([a27f736](https://github.com/PurrNet/PurrNet/commit/a27f736d44799c91b973ec3a78273304677a6a9c))
+* PurrTransport host migration requests send the project key, so project rooms are found on the relay ([fb745cd](https://github.com/PurrNet/PurrNet/commit/fb745cd2b9ff3e26d2ea940830f9a2a89a710f63))
+* recordings stay readable when a camera sample is written before the first recorded tick ([d88c904](https://github.com/PurrNet/PurrNet/commit/d88c9048703da6b0949c6e5b2331dcd4bbdde1eb))
+* register addressable prefabs from linked lists when the main list is empty ([6b68952](https://github.com/PurrNet/PurrNet/commit/6b6895254ce552175b67be36b819efbd52bfe32d))
+* relay sessions no longer stall after about a second; the larger reliable window is now negotiated per connection ([463fad6](https://github.com/PurrNet/PurrNet/commit/463fad668f14c58136f01bb3be5319dee1ca8a5f))
+* relay sign-in carries a build id and a tag when a tool sets them ([3e73ff9](https://github.com/PurrNet/PurrNet/commit/3e73ff96fa6fc5aceaa5c7c4a415e4893f497248))
+* restore the addressable prefab release and kinematic hard correction changes dropped by the previous commit ([6c7b3c3](https://github.com/PurrNet/PurrNet/commit/6c7b3c37779babc60c235b94501887f0d8e43c47))
+* Small Network Animator cleanup cleanup ([448cdf8](https://github.com/PurrNet/PurrNet/commit/448cdf85591163f528b905137a40b98580aaee52))
+* StatisticsManager picks up an existing connection when created after connecting ([5813ecc](https://github.com/PurrNet/PurrNet/commit/5813ecc26b3370420810c89608ed35f06868834a))
+* Steam transport reports the real disconnect reason ([#332](https://github.com/PurrNet/PurrNet/issues/332)) ([bbed550](https://github.com/PurrNet/PurrNet/commit/bbed5509062e1be2a52a6d54b0107729e390bfc2))
+* stop the shared NetworkTransform stream from holding entry lists until ring wrap ([a69ffe1](https://github.com/PurrNet/PurrNet/commit/a69ffe10f5f4c117a1253c56fee8c9dcf7663a18))
+* SyncList flushes pending changes before sending initial state to a ([02460df](https://github.com/PurrNet/PurrNet/commit/02460df0feff1cc7d8986bfd337cec21018d5aff))
+* SyncList.RemoveAt syncs the removed index and an indexer set stays in order with earlier operations ([#346](https://github.com/PurrNet/PurrNet/issues/346)) ([e974ffb](https://github.com/PurrNet/PurrNet/commit/e974ffb2959835f3d3a3cdbbc6b2883359fb262d))
+* update PurrTransport inspector ([4c1533d](https://github.com/PurrNet/PurrNet/commit/4c1533d354b9993000cde46805c499f7fbc8af1c))
+* UTP client reports a failed connect after 5 s instead of hanging in Connecting ([13e8d2e](https://github.com/PurrNet/PurrNet/commit/13e8d2e9fe7f02905613003fbe46c5d8f93210bf))
+* **webgl:** link the relay ping and WebRTC jslibs on Unity 2022.3 ([fd2c7a8](https://github.com/PurrNet/PurrNet/commit/fd2c7a8c4be8a30ffe64ce728060798a84b91c9c))
+* **webtransport:** closing a connection no longer throws on its threads; simultaneous handshakes no longer fail ([#351](https://github.com/PurrNet/PurrNet/issues/351)) ([6d535b3](https://github.com/PurrNet/PurrNet/commit/6d535b3134bfc00abf59bd04ebe7afd038beb7bc))
+* WriteDeltaList reports changed when the list changed ([#340](https://github.com/PurrNet/PurrNet/issues/340)) ([3f0304e](https://github.com/PurrNet/PurrNet/commit/3f0304e6e9c50538066a9e119ed9a95922ba7cdb))
+
+
+### Features
+
+* "client only builds" that strips some server only code from ([07479b1](https://github.com/PurrNet/PurrNet/commit/07479b12490920d62b9b69c755f2111e59cdc9a2))
+* addressable network prefabs are released once nothing uses them, and custom prefab providers can be addressable ([1aff74f](https://github.com/PurrNet/PurrNet/commit/1aff74fef3039ffd2fe5f7176a19631fed441017))
+* addressable network prefabs can be loaded with a blocking call, are kept out of NetworkPrefabs, and registries are not regenerated while scripts fail to compile ([936203c](https://github.com/PurrNet/PurrNet/commit/936203c387dbc8121b17b2e15e7a0546acd01df2))
+* clients record their own camera, raw input and UI into recording parts they upload themselves, with only a start/stop announcement on the game connection ([e516eb7](https://github.com/PurrNet/PurrNet/commit/e516eb716f6eefd3c838a243560ed7969b7344cd))
+* host migration reports disconnect reasons, keeps client state on failed attempts, tracks the returning roster, exposes peer routes and relay claims ([69e0409](https://github.com/PurrNet/PurrNet/commit/69e0409295d4dcb7cd89c78de5d8a19aa733c958))
+* NetworkRecorder records matches to .purrrec files, with the recording core moved in from PurrDiction ([169724c](https://github.com/PurrNet/PurrNet/commit/169724c9a1f582c7c53163149fbc4227e3060596))
+* packers for Unity.Mathematics vector and quaternion types ([2571164](https://github.com/PurrNet/PurrNet/commit/25711645d9616fef2e5d85bddf482909484d3d25))
+* SteamTransport works with Facepunch.Steamworks through the PurrNet-Facepunch package ([1338605](https://github.com/PurrNet/PurrNet/commit/13386055d2397c517e9e63143418f0d74108eea3))
+* tell a kicked client it was kicked (ClientDisconnectInfo.wasKicked) ([#350](https://github.com/PurrNet/PurrNet/issues/350)) ([891e80e](https://github.com/PurrNet/PurrNet/commit/891e80e9acdd73cc85a1923f55fc1e413cdb5d75))
+
+
+### Performance Improvements
+
+* a client reporting an addressable prefab as loaded no longer re-evaluates visibility for every spawned object ([e56c374](https://github.com/PurrNet/PurrNet/commit/e56c37453c5fbd24c44ccb03a55bc08adbcb928f))
+* capture rollback colliders by dictionary lookup instead of a list search ([#343](https://github.com/PurrNet/PurrNet/issues/343)) ([d9a772a](https://github.com/PurrNet/PurrNet/commit/d9a772a04075970bad552825763a9fbfa1d3b19a))
+* NetworkRecorder only logs rows that changed, and recordings note dedicated server builds ([a97bed4](https://github.com/PurrNet/PurrNet/commit/a97bed496689a95e3a8a83663234b6753a4f541a))
+* NetworkTransform and spawn fan-out scale to 2000 objects at 100 clients ([5e0fd8c](https://github.com/PurrNet/PurrNet/commit/5e0fd8cb5011703d64d9abbadb191a706ba72e89))
+* NetworkTransform shares the send work for partially observed transforms across peers ([3253bd9](https://github.com/PurrNet/PurrNet/commit/3253bd9462944e6fca95ce194db3dcae8039a673))
+* NetworkTransform stops re-checking partially observed transforms against every peer each tick ([d32258b](https://github.com/PurrNet/PurrNet/commit/d32258b3158ddabf207d6c3439f19133836158cb))
+
+# [1.26.0-beta.49](https://github.com/PurrNet/PurrNet/compare/v1.26.0-beta.48...v1.26.0-beta.49) (2026-11-27)
+
+
+### Bug Fixes
+
+* **webtransport:** closing a connection no longer throws on its threads; simultaneous handshakes no longer fail ([#351](https://github.com/PurrNet/PurrNet/issues/351)) ([6d535b3](https://github.com/PurrNet/PurrNet/commit/6d535b3134bfc00abf59bd04ebe7afd038beb7bc))
+
+# [1.26.0-beta.48](https://github.com/PurrNet/PurrNet/compare/v1.26.0-beta.47...v1.26.0-beta.48) (2026-11-27)
+
+
+### Bug Fixes
+
+* relay sign-in carries a build id and a tag when a tool sets them ([3e73ff9](https://github.com/PurrNet/PurrNet/commit/3e73ff96fa6fc5aceaa5c7c4a415e4893f497248))
+
+# [1.26.0-beta.47](https://github.com/PurrNet/PurrNet/compare/v1.26.0-beta.46...v1.26.0-beta.47) (2026-11-27)
+
+
+### Bug Fixes
+
+* update PurrTransport inspector ([4c1533d](https://github.com/PurrNet/PurrNet/commit/4c1533d354b9993000cde46805c499f7fbc8af1c))
+
+# [1.26.0-beta.46](https://github.com/PurrNet/PurrNet/compare/v1.26.0-beta.45...v1.26.0-beta.46) (2026-11-27)
+
+
+### Bug Fixes
+
+* compatibility with unity 7 ([616cfb6](https://github.com/PurrNet/PurrNet/commit/616cfb60c1ef63d24329f174383b508c46223d50))
+
+# [1.26.0-beta.45](https://github.com/PurrNet/PurrNet/compare/v1.26.0-beta.44...v1.26.0-beta.45) (2026-11-26)
+
+
+### Bug Fixes
+
+* StatisticsManager picks up an existing connection when created after connecting ([5813ecc](https://github.com/PurrNet/PurrNet/commit/5813ecc26b3370420810c89608ed35f06868834a))
+
+# [1.26.0-beta.44](https://github.com/PurrNet/PurrNet/compare/v1.26.0-beta.43...v1.26.0-beta.44) (2026-11-25)
+
+
+### Bug Fixes
+
+* assign proper version in the assembly definitions ([b90d204](https://github.com/PurrNet/PurrNet/commit/b90d204bc71230428e33499d3e9d1ac3ed15b1df))
+
+# [1.26.0-beta.43](https://github.com/PurrNet/PurrNet/compare/v1.26.0-beta.42...v1.26.0-beta.43) (2026-11-25)
+
+
+### Bug Fixes
+
+* migrate match service ([5f5fc68](https://github.com/PurrNet/PurrNet/commit/5f5fc6824a70a1d5bb951a57b6c6ad0419aed7d6))
+
+# [1.26.0-beta.42](https://github.com/PurrNet/PurrNet/compare/v1.26.0-beta.41...v1.26.0-beta.42) (2026-11-24)
+
+
+### Bug Fixes
+
+* kicked clients can no longer re-authenticate before their connection closes ([f46fcae](https://github.com/PurrNet/PurrNet/commit/f46fcae4655b0f9bac61435c6da8d15a899bd948))
+
+# [1.26.0-beta.41](https://github.com/PurrNet/PurrNet/compare/v1.26.0-beta.40...v1.26.0-beta.41) (2026-11-24)
+
+
+### Features
+
+* tell a kicked client it was kicked (ClientDisconnectInfo.wasKicked) ([#350](https://github.com/PurrNet/PurrNet/issues/350)) ([891e80e](https://github.com/PurrNet/PurrNet/commit/891e80e9acdd73cc85a1923f55fc1e413cdb5d75))
+
+# [1.26.0-beta.40](https://github.com/PurrNet/PurrNet/compare/v1.26.0-beta.39...v1.26.0-beta.40) (2026-11-24)
+
+
+### Bug Fixes
+
+* listen host no longer logs a HierarchyPool error on shutdown after despawning a scene object ([c6a6125](https://github.com/PurrNet/PurrNet/commit/c6a6125813308b6d16e78cd2be15cbe6f4e075ba))
+
+# [1.26.0-beta.39](https://github.com/PurrNet/PurrNet/compare/v1.26.0-beta.38...v1.26.0-beta.39) (2026-11-22)
+
+
+### Bug Fixes
+
+* NetworkIdentity inspector uses UI Toolkit when no inspector integration is installed, so UITK property drawers work ([f6f748c](https://github.com/PurrNet/PurrNet/commit/f6f748cf184c341c58664b82a8667cb924008919))
+
+# [1.26.0-beta.38](https://github.com/PurrNet/PurrNet/compare/v1.26.0-beta.37...v1.26.0-beta.38) (2026-11-21)
+
+
+### Bug Fixes
+
+* delta module cleanup ([edd63d8](https://github.com/PurrNet/PurrNet/commit/edd63d8e01548cf81d6ca1143272fcda9acdeb8b))
+
+# [1.26.0-beta.37](https://github.com/PurrNet/PurrNet/compare/v1.26.0-beta.36...v1.26.0-beta.37) (2026-11-20)
+
+
+### Bug Fixes
+
+* BandwidthProfilerToFile keeps the newest samples when trimming the file instead of wiping it ([05dfb83](https://github.com/PurrNet/PurrNet/commit/05dfb83ce4af22f1053bbbd22fc2b3756b53515d))
+* BitPacker.WriteInteger asserts only when the value is outside its range ([739858b](https://github.com/PurrNet/PurrNet/commit/739858b3d44f04d2ff87df10c4c714e6faeaeaa2))
+* NetworkOwnershipToggle migrates legacy toggle arrays without an IndexOutOfRangeException ([d50ffbb](https://github.com/PurrNet/PurrNet/commit/d50ffbb879869241c72ce6ef7331267dc851bda0))
+
+# [1.26.0-beta.36](https://github.com/PurrNet/PurrNet/compare/v1.26.0-beta.35...v1.26.0-beta.36) (2026-11-19)
+
+
+### Bug Fixes
+
+* UTP client reports a failed connect after 5 s instead of hanging in Connecting ([13e8d2e](https://github.com/PurrNet/PurrNet/commit/13e8d2e9fe7f02905613003fbe46c5d8f93210bf))
+
+# [1.26.0-beta.35](https://github.com/PurrNet/PurrNet/compare/v1.26.0-beta.34...v1.26.0-beta.35) (2026-11-16)
+
+
+### Bug Fixes
+
+* SyncList flushes pending changes before sending initial state to a ([02460df](https://github.com/PurrNet/PurrNet/commit/02460df0feff1cc7d8986bfd337cec21018d5aff))
+
+# [1.26.0-beta.34](https://github.com/PurrNet/PurrNet/compare/v1.26.0-beta.33...v1.26.0-beta.34) (2026-11-16)
+
+
+### Bug Fixes
+
+* a LoadSceneMode.Single load forgets every additive scene instead of every other one ([#345](https://github.com/PurrNet/PurrNet/issues/345)) ([417fb2c](https://github.com/PurrNet/PurrNet/commit/417fb2c3fa53cfc6109552b743b1ecbdd3fb9fb0))
+* SyncList.RemoveAt syncs the removed index and an indexer set stays in order with earlier operations ([#346](https://github.com/PurrNet/PurrNet/issues/346)) ([e974ffb](https://github.com/PurrNet/PurrNet/commit/e974ffb2959835f3d3a3cdbbc6b2883359fb262d))
+
+# [1.26.0-beta.33](https://github.com/PurrNet/PurrNet/compare/v1.26.0-beta.32...v1.26.0-beta.33) (2026-11-16)
+
+
+### Bug Fixes
+
+* NT being worse with bots (fake players) ([a27f736](https://github.com/PurrNet/PurrNet/commit/a27f736d44799c91b973ec3a78273304677a6a9c))
+
+# [1.26.0-beta.32](https://github.com/PurrNet/PurrNet/compare/v1.26.0-beta.31...v1.26.0-beta.32) (2026-11-14)
+
+
+### Performance Improvements
+
+* capture rollback colliders by dictionary lookup instead of a list search ([#343](https://github.com/PurrNet/PurrNet/issues/343)) ([d9a772a](https://github.com/PurrNet/PurrNet/commit/d9a772a04075970bad552825763a9fbfa1d3b19a))
+
+# [1.26.0-beta.31](https://github.com/PurrNet/PurrNet/compare/v1.26.0-beta.30...v1.26.0-beta.31) (2026-11-14)
+
+
+### Bug Fixes
+
+* Conditional essentials updater ([6a395ba](https://github.com/PurrNet/PurrNet/commit/6a395ba4e433c5d5c6c0ec4f0d0cb7c6d3917f88))
+
+# [1.26.0-beta.30](https://github.com/PurrNet/PurrNet/compare/v1.26.0-beta.29...v1.26.0-beta.30) (2026-11-14)
+
+
+### Bug Fixes
+
+* Moved essentials ([ebf5040](https://github.com/PurrNet/PurrNet/commit/ebf5040416889f70900dce0ef05c02b2cec521c2))
+
+# [1.26.0-beta.29](https://github.com/PurrNet/PurrNet/compare/v1.26.0-beta.28...v1.26.0-beta.29) (2026-11-13)
+
+
+### Features
+
+* clients record their own camera, raw input and UI into recording parts they upload themselves, with only a start/stop announcement on the game connection ([e516eb7](https://github.com/PurrNet/PurrNet/commit/e516eb716f6eefd3c838a243560ed7969b7344cd))
+
+# [1.26.0-beta.28](https://github.com/PurrNet/PurrNet/compare/v1.26.0-beta.27...v1.26.0-beta.28) (2026-11-13)
+
+
+### Bug Fixes
+
+* a client that still has to load an addressable prefab is no longer sent that object's children ahead of it ([67fde9e](https://github.com/PurrNet/PurrNet/commit/67fde9ee468a63504fb636d605130696f34b7d55))
+
+# [1.26.0-beta.27](https://github.com/PurrNet/PurrNet/compare/v1.26.0-beta.26...v1.26.0-beta.27) (2026-11-13)
+
+
+### Performance Improvements
+
+* a client reporting an addressable prefab as loaded no longer re-evaluates visibility for every spawned object ([e56c374](https://github.com/PurrNet/PurrNet/commit/e56c37453c5fbd24c44ccb03a55bc08adbcb928f))
+
+# [1.26.0-beta.26](https://github.com/PurrNet/PurrNet/compare/v1.26.0-beta.25...v1.26.0-beta.26) (2026-11-13)
+
+
+### Features
+
+* addressable network prefabs can be loaded with a blocking call, are kept out of NetworkPrefabs, and registries are not regenerated while scripts fail to compile ([936203c](https://github.com/PurrNet/PurrNet/commit/936203c387dbc8121b17b2e15e7a0546acd01df2))
+
+# [1.26.0-beta.25](https://github.com/PurrNet/PurrNet/compare/v1.26.0-beta.24...v1.26.0-beta.25) (2026-11-12)
+
+
+### Bug Fixes
+
+* PurrTransport host migration requests send the project key, so project rooms are found on the relay ([fb745cd](https://github.com/PurrNet/PurrNet/commit/fb745cd2b9ff3e26d2ea940830f9a2a89a710f63))
+
+# [1.26.0-beta.24](https://github.com/PurrNet/PurrNet/compare/v1.26.0-beta.23...v1.26.0-beta.24) (2026-11-12)
+
+
+### Bug Fixes
+
+* **webgl:** link the relay ping and WebRTC jslibs on Unity 2022.3 ([fd2c7a8](https://github.com/PurrNet/PurrNet/commit/fd2c7a8c4be8a30ffe64ce728060798a84b91c9c))
+
+# [1.26.0-beta.23](https://github.com/PurrNet/PurrNet/compare/v1.26.0-beta.22...v1.26.0-beta.23) (2026-11-12)
+
+
+### Bug Fixes
+
+* restore the addressable prefab release and kinematic hard correction changes dropped by the previous commit ([6c7b3c3](https://github.com/PurrNet/PurrNet/commit/6c7b3c37779babc60c235b94501887f0d8e43c47))
+
+
+### Performance Improvements
+
+* NetworkTransform shares the send work for partially observed transforms across peers ([3253bd9](https://github.com/PurrNet/PurrNet/commit/3253bd9462944e6fca95ce194db3dcae8039a673))
+
+# [1.26.0-beta.22](https://github.com/PurrNet/PurrNet/compare/v1.26.0-beta.21...v1.26.0-beta.22) (2026-11-12)
+
+
+### Bug Fixes
+
+* a hard correction on a kinematic NetworkRigidbody no longer launches the bodies it lands next to ([feaf843](https://github.com/PurrNet/PurrNet/commit/feaf843873caf49c6f188ecfcd5bf34437bfd408))
+
+
+### Features
+
+* addressable network prefabs are released once nothing uses them, and custom prefab providers can be addressable ([1aff74f](https://github.com/PurrNet/PurrNet/commit/1aff74fef3039ffd2fe5f7176a19631fed441017))
+
+# [1.26.0-beta.21](https://github.com/PurrNet/PurrNet/compare/v1.26.0-beta.20...v1.26.0-beta.21) (2026-11-12)
+
+
+### Performance Improvements
+
+* NetworkTransform stops re-checking partially observed transforms against every peer each tick ([d32258b](https://github.com/PurrNet/PurrNet/commit/d32258b3158ddabf207d6c3439f19133836158cb))
+
+# [1.26.0-beta.20](https://github.com/PurrNet/PurrNet/compare/v1.26.0-beta.19...v1.26.0-beta.20) (2026-11-12)
+
+
+### Bug Fixes
+
+* relay sessions no longer stall after about a second; the larger reliable window is now negotiated per connection ([463fad6](https://github.com/PurrNet/PurrNet/commit/463fad668f14c58136f01bb3be5319dee1ca8a5f))
+
+# [1.26.0-beta.19](https://github.com/PurrNet/PurrNet/compare/v1.26.0-beta.18...v1.26.0-beta.19) (2026-11-12)
+
+
+### Bug Fixes
+
+* NetworkRecorder records mesh colliders without Read/Write as meshes instead of boxes ([bcbe23b](https://github.com/PurrNet/PurrNet/commit/bcbe23bbe193a0ec9c66efb80bb9def1eb39d330))
+
+# [1.26.0-beta.18](https://github.com/PurrNet/PurrNet/compare/v1.26.0-beta.17...v1.26.0-beta.18) (2026-11-12)
+
+
+### Bug Fixes
+
+* clear compile error when Steamworks.NET and Facepunch.Steamworks are both installed ([a33667a](https://github.com/PurrNet/PurrNet/commit/a33667aa659a92a27f138beb39e57a88d2d10c21))
+
+# [1.26.0-beta.17](https://github.com/PurrNet/PurrNet/compare/v1.26.0-beta.16...v1.26.0-beta.17) (2026-11-11)
+
+
+### Bug Fixes
+
+* malformed packets from a client can no longer crash the server or act with permissions it does not have ([f989846](https://github.com/PurrNet/PurrNet/commit/f9898467eb90f2145bef1cc14dc2f28c4e257983))
+
+
+### Performance Improvements
+
+* NetworkRecorder only logs rows that changed, and recordings note dedicated server builds ([a97bed4](https://github.com/PurrNet/PurrNet/commit/a97bed496689a95e3a8a83663234b6753a4f541a))
+
+# [1.26.0-beta.16](https://github.com/PurrNet/PurrNet/compare/v1.26.0-beta.15...v1.26.0-beta.16) (2026-11-11)
+
+
+### Features
+
+* SteamTransport works with Facepunch.Steamworks through the PurrNet-Facepunch package ([1338605](https://github.com/PurrNet/PurrNet/commit/13386055d2397c517e9e63143418f0d74108eea3))
+
+# [1.26.0-beta.15](https://github.com/PurrNet/PurrNet/compare/v1.26.0-beta.14...v1.26.0-beta.15) (2026-11-10)
+
+
+### Bug Fixes
+
+* Small Network Animator cleanup cleanup ([448cdf8](https://github.com/PurrNet/PurrNet/commit/448cdf85591163f528b905137a40b98580aaee52))
+
+# [1.26.0-beta.14](https://github.com/PurrNet/PurrNet/compare/v1.26.0-beta.13...v1.26.0-beta.14) (2026-11-10)
+
+
+### Bug Fixes
+
+* recordings stay readable when a camera sample is written before the first recorded tick ([d88c904](https://github.com/PurrNet/PurrNet/commit/d88c9048703da6b0949c6e5b2331dcd4bbdde1eb))
+
+# [1.26.0-beta.13](https://github.com/PurrNet/PurrNet/compare/v1.26.0-beta.12...v1.26.0-beta.13) (2026-11-10)
+
+
+### Features
+
+* NetworkRecorder records matches to .purrrec files, with the recording core moved in from PurrDiction ([169724c](https://github.com/PurrNet/PurrNet/commit/169724c9a1f582c7c53163149fbc4227e3060596))
+
+# [1.26.0-beta.12](https://github.com/PurrNet/PurrNet/compare/v1.26.0-beta.11...v1.26.0-beta.12) (2026-11-10)
+
+
+### Bug Fixes
+
+* stop the shared NetworkTransform stream from holding entry lists until ring wrap ([a69ffe1](https://github.com/PurrNet/PurrNet/commit/a69ffe10f5f4c117a1253c56fee8c9dcf7663a18))
+
+# [1.26.0-beta.11](https://github.com/PurrNet/PurrNet/compare/v1.26.0-beta.10...v1.26.0-beta.11) (2026-11-10)
+
+
+### Bug Fixes
+
+* avoid per-wait Socket.Select allocations in threaded receive ([e2c7161](https://github.com/PurrNet/PurrNet/commit/e2c71618bb0c78f7e8624a5da12bc28991416c55))
+
+# [1.26.0-beta.10](https://github.com/PurrNet/PurrNet/compare/v1.26.0-beta.9...v1.26.0-beta.10) (2026-11-09)
+
+
+### Performance Improvements
+
+* NetworkTransform and spawn fan-out scale to 2000 objects at 100 clients ([5e0fd8c](https://github.com/PurrNet/PurrNet/commit/5e0fd8cb5011703d64d9abbadb191a706ba72e89))
+
+# [1.26.0-beta.9](https://github.com/PurrNet/PurrNet/compare/v1.26.0-beta.8...v1.26.0-beta.9) (2026-11-09)
+
+
+### Bug Fixes
+
+* despawn scene objects on disconnect even when cleanupSpawnedObjects is off ([90f5853](https://github.com/PurrNet/PurrNet/commit/90f5853a6b9edcc86ee39395569691d58e439a5e))
+
+# [1.26.0-beta.8](https://github.com/PurrNet/PurrNet/compare/v1.26.0-beta.7...v1.26.0-beta.8) (2026-11-07)
+
+
+### Bug Fixes
+
+* Delta module shared baseline w. context ([c686a26](https://github.com/PurrNet/PurrNet/commit/c686a26b6b21bfb517a7796f81d751639c140b3d))
+
+# [1.26.0-beta.7](https://github.com/PurrNet/PurrNet/compare/v1.26.0-beta.6...v1.26.0-beta.7) (2026-11-05)
+
+
+### Bug Fixes
+
+* Delta compression baseline ID ([01e4660](https://github.com/PurrNet/PurrNet/commit/01e466031a8a1dbef834ff3146c226b2caad159f))
+
+# [1.26.0-beta.6](https://github.com/PurrNet/PurrNet/compare/v1.26.0-beta.5...v1.26.0-beta.6) (2026-11-04)
+
+
+### Bug Fixes
+
+* mark the host loaded when added to an already loaded private scene ([61790ff](https://github.com/PurrNet/PurrNet/commit/61790ffe589295dbb632184020afd322ae079bc6))
+
+
+### Features
+
+* host migration reports disconnect reasons, keeps client state on failed attempts, tracks the returning roster, exposes peer routes and relay claims ([69e0409](https://github.com/PurrNet/PurrNet/commit/69e0409295d4dcb7cd89c78de5d8a19aa733c958))
+* packers for Unity.Mathematics vector and quaternion types ([2571164](https://github.com/PurrNet/PurrNet/commit/25711645d9616fef2e5d85bddf482909484d3d25))
+
+# [1.26.0-beta.5](https://github.com/PurrNet/PurrNet/compare/v1.26.0-beta.4...v1.26.0-beta.5) (2026-11-03)
+
+
+### Bug Fixes
+
+* clean up leftover modules when a host migration is aborted ([36aca40](https://github.com/PurrNet/PurrNet/commit/36aca40d32c1638bceed1e142bc0e428c56790c1))
+
+# [1.26.0-beta.4](https://github.com/PurrNet/PurrNet/compare/v1.26.0-beta.3...v1.26.0-beta.4) (2026-11-03)
+
+
+### Bug Fixes
+
+* host migration can be cancelled or time-limited, and leaves the manager reusable ([#331](https://github.com/PurrNet/PurrNet/issues/331)) ([5eb20ab](https://github.com/PurrNet/PurrNet/commit/5eb20ab830b856137213367d675cd4b48eb95034))
+* Steam transport reports the real disconnect reason ([#332](https://github.com/PurrNet/PurrNet/issues/332)) ([bbed550](https://github.com/PurrNet/PurrNet/commit/bbed5509062e1be2a52a6d54b0107729e390bfc2))
+
+# [1.26.0-beta.3](https://github.com/PurrNet/PurrNet/compare/v1.26.0-beta.2...v1.26.0-beta.3) (2026-11-03)
+
+
+### Bug Fixes
+
+* WriteDeltaList reports changed when the list changed ([#340](https://github.com/PurrNet/PurrNet/issues/340)) ([3f0304e](https://github.com/PurrNet/PurrNet/commit/3f0304e6e9c50538066a9e119ed9a95922ba7cdb))
+
+# [1.26.0-beta.2](https://github.com/PurrNet/PurrNet/compare/v1.26.0-beta.1...v1.26.0-beta.2) (2026-11-03)
+
+
+### Bug Fixes
+
+* let callers capture rollback colliders at a chosen tick and interpolate across one-sided history gaps ([517fc65](https://github.com/PurrNet/PurrNet/commit/517fc65ec7029b83b472006e9ce55e08ed33711a))
+
+# [1.26.0-beta.1](https://github.com/PurrNet/PurrNet/compare/v1.25.1-beta.5...v1.26.0-beta.1) (2026-11-02)
+
+
+### Features
+
+* "client only builds" that strips some server only code from ([07479b1](https://github.com/PurrNet/PurrNet/commit/07479b12490920d62b9b69c755f2111e59cdc9a2))
+
+## [1.25.1-beta.5](https://github.com/PurrNet/PurrNet/compare/v1.25.1-beta.4...v1.25.1-beta.5) (2026-11-02)
+
+
+### Bug Fixes
+
+* if spawn packet fails to send kick players isntead of allowing them ([2d824d0](https://github.com/PurrNet/PurrNet/commit/2d824d07ee80345cf0199f4799527659babc9238))
+
+## [1.25.1-beta.4](https://github.com/PurrNet/PurrNet/compare/v1.25.1-beta.3...v1.25.1-beta.4) (2026-11-02)
+
+
+### Bug Fixes
+
+* register addressable prefabs from linked lists when the main list is empty ([6b68952](https://github.com/PurrNet/PurrNet/commit/6b6895254ce552175b67be36b819efbd52bfe32d))
+
+## [1.25.1-beta.3](https://github.com/PurrNet/PurrNet/compare/v1.25.1-beta.2...v1.25.1-beta.3) (2026-10-29)
+
+
+### Bug Fixes
+
+* avoid crash on quit with lingering process patch on CoreCLR ([b87d1b3](https://github.com/PurrNet/PurrNet/commit/b87d1b316267c3e3f25f46bc2b9190b328ec0bdb))
+
+## [1.25.1-beta.2](https://github.com/PurrNet/PurrNet/compare/v1.25.1-beta.1...v1.25.1-beta.2) (2026-10-28)
+
+
+### Bug Fixes
+
+* clearer missing module errors ([892eec1](https://github.com/PurrNet/PurrNet/commit/892eec1d4846488e046cca6a483f04e23d831156))
+
+## [1.25.1-beta.1](https://github.com/PurrNet/PurrNet/compare/v1.25.0...v1.25.1-beta.1) (2026-10-28)
+
+
+### Bug Fixes
+
+* ensure module is value before returning true ([64b6c9f](https://github.com/PurrNet/PurrNet/commit/64b6c9fed84394c2940a0cac42b986723caaec67))
+
+# [1.25.0](https://github.com/PurrNet/PurrNet/compare/v1.24.1...v1.25.0) (2026-10-26)
+
+
+### Bug Fixes
+
+* allow manual spawners to include an owner from the get-go ([6eb3b7c](https://github.com/PurrNet/PurrNet/commit/6eb3b7cd3bbc785955baa638b56d2625ef01fa30))
+* authentication registration and character controller sync ([57b443c](https://github.com/PurrNet/PurrNet/commit/57b443cf2edd6afc3ff0affcd08e00f14ebf8cdf))
+* code stripping issue ([59eae08](https://github.com/PurrNet/PurrNet/commit/59eae08d83c58b56a3df68d6067ddd389d71b3bf))
+* CompositeTransport keeps connections and UTPTransport can't start a ([4695d9d](https://github.com/PurrNet/PurrNet/commit/4695d9d8461c5dd3149246aa60b520392720d561))
+* deliver host client RPCs in-process so they arrive before a despawn ([0f45d19](https://github.com/PurrNet/PurrNet/commit/0f45d192fec649ecaa39d77aec66a2437fea06bb))
+* Delta memory key and baseline decode ([4e2786c](https://github.com/PurrNet/PurrNet/commit/4e2786c9fe1d9f870089ce0431011c6829e7494b))
+* **delta:** harden baseline resync and restore delta compression ([09e41d8](https://github.com/PurrNet/PurrNet/commit/09e41d84e36f4efffe10f403e9e85d1a5131ad7a))
+* **delta:** receiver rejects deltas against a missing baseline and requests a full resync (DeltaBaselineMissing), ack floor; reset prevType on ack-batch MTU split; regression tests ([e1ddc8c](https://github.com/PurrNet/PurrNet/commit/e1ddc8cfb7bf3d46920104d4fa68f8d28d23069b))
+* find best region flaky API ([05e10d8](https://github.com/PurrNet/PurrNet/commit/05e10d82865b7ad1ad4c1903f7a39c41e2c8ce57))
+* give editor clones their own persistent cookies ([1a3204a](https://github.com/PurrNet/PurrNet/commit/1a3204ad4a1cf3793bbb195ab043b7903bd275d3))
+* listen on the relay again after the host's link drops ([6600f0c](https://github.com/PurrNet/PurrNet/commit/6600f0cc86499d1993c0f808c477ae52b3b3958a))
+* mark dep of unity UI ([5f46872](https://github.com/PurrNet/PurrNet/commit/5f46872d799932c8a67e24e5f89bbd50c95cfc5c))
+* Network rigidbody math safety ([3a10b12](https://github.com/PurrNet/PurrNet/commit/3a10b12e962568cedcc41bb2305ada349a8a845c))
+* Network Rigidbody safety ([0c5da80](https://github.com/PurrNet/PurrNet/commit/0c5da808a5336651c05ec44ade7a98de4e1bef57))
+* NT absolute position memory ([1b43675](https://github.com/PurrNet/PurrNet/commit/1b43675b795ceb1724fb9a656fe6b2a0ecafa204))
+* package manager light mode editor; indicator of relevant plan for ([f2f2d9b](https://github.com/PurrNet/PurrNet/commit/f2f2d9bef5eb6ac3c5aefc492484f822f09d4bc7))
+* Quiter steam failures ([d6bd5e9](https://github.com/PurrNet/PurrNet/commit/d6bd5e92a3bc017b0a3aafbae2c732fdf41fa95c))
+* refresh NetworkTransform pose before capture after an in-tick reparent ([#333](https://github.com/PurrNet/PurrNet/issues/333)) ([992383a](https://github.com/PurrNet/PurrNet/commit/992383a44b939f5b13599ebc7eb2ed729c4cdf42))
+* RPCs on unity native events; pakcing Transform ([d73decc](https://github.com/PurrNet/PurrNet/commit/d73decce3ef7f3f2efd70f289052c8b818c9029c))
+* Steam connection logging improvements ([0d8ae53](https://github.com/PurrNet/PurrNet/commit/0d8ae53d03cabb99576568690c2f6456cd0f981d))
+* Steam queue drain fix ([366bbde](https://github.com/PurrNet/PurrNet/commit/366bbdee2b2d13de98d6efb4fe132ec9a5a7b7d5))
+* stop PlayModePatch from leaking editor load contexts on CoreCLR ([6b68e16](https://github.com/PurrNet/PurrNet/commit/6b68e16ad3de17813685af37c560f0a5443941da))
+* stop SyncVar ticking once the connection is gone ([e92a261](https://github.com/PurrNet/PurrNet/commit/e92a261acc1a78331d3505bb7a2f3f91107dbc83))
+* stop the host from overwriting client animator state ([8336757](https://github.com/PurrNet/PurrNet/commit/8336757633e8e7d3bfb6d5f9b836323faa5d1964))
+* SyncVar<T> class values not editable in inspector ([1b9554e](https://github.com/PurrNet/PurrNet/commit/1b9554e6957dbac91445c15e1f816f02488a8285))
+* visibility edge cases with stacked identities, hidden parents and ([960be3d](https://github.com/PurrNet/PurrNet/commit/960be3d013f9a97426be23452699569d6a14b803))
+
+
+### Features
+
+* expose HierarchyPool.Warmup(PrefabData) for on-demand warmup ([1803bbf](https://github.com/PurrNet/PurrNet/commit/1803bbf12a1c4c721031bc2b52ed65c857d6eb5c))
+
+
+### Performance Improvements
+
+* allocate rollback query buffers on demand ([af34fe8](https://github.com/PurrNet/PurrNet/commit/af34fe88477127d73d1d96b8f4786472148fdddb))
+* avoid empty ownership module lookups ([82b2112](https://github.com/PurrNet/PurrNet/commit/82b21124a4cfb4e6b14cd770ba01f2aa1bac6189))
+* batch packed integer buffer writes ([e5cb6eb](https://github.com/PurrNet/PurrNet/commit/e5cb6ebdc1bdad42a32f9faae8bc07b62583425b))
+* carry overflow across unaligned copy chunks ([fd4b1fb](https://github.com/PurrNet/PurrNet/commit/fd4b1fbed03c30b764312cc30be546736db9f4c6))
+* check pending NTP requests without locking every packet ([5e5de22](https://github.com/PurrNet/PurrNet/commit/5e5de22c7520d46e2830898bcc8279f10d155107))
+* ClientDeltaTracker boxing (GC) ([6772cae](https://github.com/PurrNet/PurrNet/commit/6772cae823011cc2d2644daf909abf5b3d8883ec))
+* compare unmanaged collections in one memcmp ([80caeb3](https://github.com/PurrNet/PurrNet/commit/80caeb30d045ed539793edcba1692da93c417311))
+* defer codec reflection metadata ([757ebb7](https://github.com/PurrNet/PurrNet/commit/757ebb7e479acf666ccf2dabec1dd3ba2e140c82))
+* encode 32-bit integer deltas with constant bucket widths ([e10133b](https://github.com/PurrNet/PurrNet/commit/e10133b11fe007fd428b2d56a9cfab1aa320e822))
+* exclude core services from codec discovery ([b45d1eb](https://github.com/PurrNet/PurrNet/commit/b45d1eb5a5d8b887701d1479a92f5a3ac4e5910f))
+* fuse integer delta buffer writes ([4cd8ce2](https://github.com/PurrNet/PurrNet/commit/4cd8ce23f1d1463145575aa3951c43a0dc1aec22))
+* generate player identity discovery lists ([9a96888](https://github.com/PurrNet/PurrNet/commit/9a968880b37619f91654398c2b1ccf8791a908ee))
+* identify generated native writers for record reuse ([1d9edfc](https://github.com/PurrNet/PurrNet/commit/1d9edfc4f655b9cfb74819a92699408c9d22b53d))
+* index codec registration methods ([03c2593](https://github.com/PurrNet/PurrNet/commit/03c2593c9509f962433f67db493a3c0cfd4a6266))
+* keep bit checks small enough to inline ([60dd809](https://github.com/PurrNet/PurrNet/commit/60dd8098a356c93881c8acf78a466e8a4a4c1f37))
+* keep the 32-bit delta helpers out of serializer discovery ([9b74959](https://github.com/PurrNet/PurrNet/commit/9b74959ef994d05aaf68c161f5913b68ccfa1cb7))
+* limit reference codec dependency discovery ([cd11a76](https://github.com/PurrNet/PurrNet/commit/cd11a763a76efd04049fe5d38ca810a8c617dfd2))
+* pack varint data and continuation bits together ([fa4264d](https://github.com/PurrNet/PurrNet/commit/fa4264d497d16cd7605519ac4ec20d7e8bc2ec49))
+* read delta integers with one buffer access ([a342321](https://github.com/PurrNet/PurrNet/commit/a3423217b7d89b8ce26b4ee696e800eb499fc57e))
+* recycle RPC post-processing buffers ([9ccb70c](https://github.com/PurrNet/PurrNet/commit/9ccb70c684c8e46c9348a89b617f1101ec916bd2))
+* register generated native codec pointers ([f49328a](https://github.com/PurrNet/PurrNet/commit/f49328a8d1e2d4411e8b0742fe3b189ab907d14d))
+* remove player identity padding ([3ae5ff7](https://github.com/PurrNet/PurrNet/commit/3ae5ff7e1bf1251840bf9b54a785455385fbdf02))
+* remove unused native writer classification ([882892a](https://github.com/PurrNet/PurrNet/commit/882892a8e0fcf576ce8120c53ba9148b08e04955))
+* reuse bounded fragment reassembly buffers ([fcb82d6](https://github.com/PurrNet/PurrNet/commit/fcb82d6e3b2628d69077f3af15ad8cbee6e61a03))
+* scope identity discovery to dependent assemblies ([0a65ee0](https://github.com/PurrNet/PurrNet/commit/0a65ee0f6d89620d0103d5894fbf4177c56738ec))
+* trim component reference codec dependencies ([b83e524](https://github.com/PurrNet/PurrNet/commit/b83e52443d38325d6dbdcaa396c16af1edade6cd))
+
+# [1.25.0-beta.13](https://github.com/PurrNet/PurrNet/compare/v1.25.0-beta.12...v1.25.0-beta.13) (2026-10-24)
+
+
+### Bug Fixes
+
+* package manager light mode editor; indicator of relevant plan for ([f2f2d9b](https://github.com/PurrNet/PurrNet/commit/f2f2d9bef5eb6ac3c5aefc492484f822f09d4bc7))
+
+# [1.25.0-beta.12](https://github.com/PurrNet/PurrNet/compare/v1.25.0-beta.11...v1.25.0-beta.12) (2026-10-24)
+
+
+### Bug Fixes
+
+* give editor clones their own persistent cookies ([1a3204a](https://github.com/PurrNet/PurrNet/commit/1a3204ad4a1cf3793bbb195ab043b7903bd275d3))
+* stop PlayModePatch from leaking editor load contexts on CoreCLR ([6b68e16](https://github.com/PurrNet/PurrNet/commit/6b68e16ad3de17813685af37c560f0a5443941da))
+
+# [1.25.0-beta.11](https://github.com/PurrNet/PurrNet/compare/v1.25.0-beta.10...v1.25.0-beta.11) (2026-10-23)
+
+
+### Bug Fixes
+
+* stop the host from overwriting client animator state ([8336757](https://github.com/PurrNet/PurrNet/commit/8336757633e8e7d3bfb6d5f9b836323faa5d1964))
+
+# [1.25.0-beta.10](https://github.com/PurrNet/PurrNet/compare/v1.25.0-beta.9...v1.25.0-beta.10) (2026-10-23)
+
+
+### Bug Fixes
+
+* authentication registration and character controller sync ([57b443c](https://github.com/PurrNet/PurrNet/commit/57b443cf2edd6afc3ff0affcd08e00f14ebf8cdf))
+
+# [1.25.0-beta.9](https://github.com/PurrNet/PurrNet/compare/v1.25.0-beta.8...v1.25.0-beta.9) (2026-10-22)
+
+
+### Bug Fixes
+
+* RPCs on unity native events; pakcing Transform ([d73decc](https://github.com/PurrNet/PurrNet/commit/d73decce3ef7f3f2efd70f289052c8b818c9029c))
+
+# [1.25.0-beta.8](https://github.com/PurrNet/PurrNet/compare/v1.25.0-beta.7...v1.25.0-beta.8) (2026-10-20)
+
+
+### Bug Fixes
+
+* SyncVar<T> class values not editable in inspector ([1b9554e](https://github.com/PurrNet/PurrNet/commit/1b9554e6957dbac91445c15e1f816f02488a8285))
+
+# [1.25.0-beta.7](https://github.com/PurrNet/PurrNet/compare/v1.25.0-beta.6...v1.25.0-beta.7) (2026-10-20)
+
+
+### Bug Fixes
+
+* allow manual spawners to include an owner from the get-go ([6eb3b7c](https://github.com/PurrNet/PurrNet/commit/6eb3b7cd3bbc785955baa638b56d2625ef01fa30))
+
+# [1.25.0-beta.6](https://github.com/PurrNet/PurrNet/compare/v1.25.0-beta.5...v1.25.0-beta.6) (2026-10-20)
+
+
+### Bug Fixes
+
+* find best region flaky API ([05e10d8](https://github.com/PurrNet/PurrNet/commit/05e10d82865b7ad1ad4c1903f7a39c41e2c8ce57))
+
+# [1.25.0-beta.5](https://github.com/PurrNet/PurrNet/compare/v1.25.0-beta.4...v1.25.0-beta.5) (2026-10-20)
+
+
+### Bug Fixes
+
+* listen on the relay again after the host's link drops ([6600f0c](https://github.com/PurrNet/PurrNet/commit/6600f0cc86499d1993c0f808c477ae52b3b3958a))
+
+# [1.25.0-beta.4](https://github.com/PurrNet/PurrNet/compare/v1.25.0-beta.3...v1.25.0-beta.4) (2026-10-19)
+
+
+### Bug Fixes
+
+* CompositeTransport keeps connections and UTPTransport can't start a ([4695d9d](https://github.com/PurrNet/PurrNet/commit/4695d9d8461c5dd3149246aa60b520392720d561))
+
+# [1.25.0-beta.3](https://github.com/PurrNet/PurrNet/compare/v1.25.0-beta.2...v1.25.0-beta.3) (2026-10-17)
+
+
+### Bug Fixes
+
+* refresh NetworkTransform pose before capture after an in-tick reparent ([#333](https://github.com/PurrNet/PurrNet/issues/333)) ([992383a](https://github.com/PurrNet/PurrNet/commit/992383a44b939f5b13599ebc7eb2ed729c4cdf42))
+
+# [1.25.0-beta.2](https://github.com/PurrNet/PurrNet/compare/v1.25.0-beta.1...v1.25.0-beta.2) (2026-10-17)
+
+
+### Performance Improvements
+
+* check pending NTP requests without locking every packet ([5e5de22](https://github.com/PurrNet/PurrNet/commit/5e5de22c7520d46e2830898bcc8279f10d155107))
+* compare unmanaged collections in one memcmp ([80caeb3](https://github.com/PurrNet/PurrNet/commit/80caeb30d045ed539793edcba1692da93c417311))
+* encode 32-bit integer deltas with constant bucket widths ([e10133b](https://github.com/PurrNet/PurrNet/commit/e10133b11fe007fd428b2d56a9cfab1aa320e822))
+* keep bit checks small enough to inline ([60dd809](https://github.com/PurrNet/PurrNet/commit/60dd8098a356c93881c8acf78a466e8a4a4c1f37))
+* keep the 32-bit delta helpers out of serializer discovery ([9b74959](https://github.com/PurrNet/PurrNet/commit/9b74959ef994d05aaf68c161f5913b68ccfa1cb7))
+* read delta integers with one buffer access ([a342321](https://github.com/PurrNet/PurrNet/commit/a3423217b7d89b8ce26b4ee696e800eb499fc57e))
+
+# [1.25.0-beta.1](https://github.com/PurrNet/PurrNet/compare/v1.24.2-beta.16...v1.25.0-beta.1) (2026-10-16)
+
+
+### Features
+
+* expose HierarchyPool.Warmup(PrefabData) for on-demand warmup ([1803bbf](https://github.com/PurrNet/PurrNet/commit/1803bbf12a1c4c721031bc2b52ed65c857d6eb5c))
+
+## [1.24.2-beta.16](https://github.com/PurrNet/PurrNet/compare/v1.24.2-beta.15...v1.24.2-beta.16) (2026-10-16)
+
+
+### Bug Fixes
+
+* Network Rigidbody safety ([0c5da80](https://github.com/PurrNet/PurrNet/commit/0c5da808a5336651c05ec44ade7a98de4e1bef57))
+
+## [1.24.2-beta.15](https://github.com/PurrNet/PurrNet/compare/v1.24.2-beta.14...v1.24.2-beta.15) (2026-10-16)
+
+
+### Performance Improvements
+
+* allocate rollback query buffers on demand ([af34fe8](https://github.com/PurrNet/PurrNet/commit/af34fe88477127d73d1d96b8f4786472148fdddb))
+* avoid empty ownership module lookups ([82b2112](https://github.com/PurrNet/PurrNet/commit/82b21124a4cfb4e6b14cd770ba01f2aa1bac6189))
+* batch packed integer buffer writes ([e5cb6eb](https://github.com/PurrNet/PurrNet/commit/e5cb6ebdc1bdad42a32f9faae8bc07b62583425b))
+* carry overflow across unaligned copy chunks ([fd4b1fb](https://github.com/PurrNet/PurrNet/commit/fd4b1fbed03c30b764312cc30be546736db9f4c6))
+* defer codec reflection metadata ([757ebb7](https://github.com/PurrNet/PurrNet/commit/757ebb7e479acf666ccf2dabec1dd3ba2e140c82))
+* exclude core services from codec discovery ([b45d1eb](https://github.com/PurrNet/PurrNet/commit/b45d1eb5a5d8b887701d1479a92f5a3ac4e5910f))
+* fuse integer delta buffer writes ([4cd8ce2](https://github.com/PurrNet/PurrNet/commit/4cd8ce23f1d1463145575aa3951c43a0dc1aec22))
+* generate player identity discovery lists ([9a96888](https://github.com/PurrNet/PurrNet/commit/9a968880b37619f91654398c2b1ccf8791a908ee))
+* identify generated native writers for record reuse ([1d9edfc](https://github.com/PurrNet/PurrNet/commit/1d9edfc4f655b9cfb74819a92699408c9d22b53d))
+* index codec registration methods ([03c2593](https://github.com/PurrNet/PurrNet/commit/03c2593c9509f962433f67db493a3c0cfd4a6266))
+* limit reference codec dependency discovery ([cd11a76](https://github.com/PurrNet/PurrNet/commit/cd11a763a76efd04049fe5d38ca810a8c617dfd2))
+* pack varint data and continuation bits together ([fa4264d](https://github.com/PurrNet/PurrNet/commit/fa4264d497d16cd7605519ac4ec20d7e8bc2ec49))
+* recycle RPC post-processing buffers ([9ccb70c](https://github.com/PurrNet/PurrNet/commit/9ccb70c684c8e46c9348a89b617f1101ec916bd2))
+* register generated native codec pointers ([f49328a](https://github.com/PurrNet/PurrNet/commit/f49328a8d1e2d4411e8b0742fe3b189ab907d14d))
+* remove player identity padding ([3ae5ff7](https://github.com/PurrNet/PurrNet/commit/3ae5ff7e1bf1251840bf9b54a785455385fbdf02))
+* remove unused native writer classification ([882892a](https://github.com/PurrNet/PurrNet/commit/882892a8e0fcf576ce8120c53ba9148b08e04955))
+* reuse bounded fragment reassembly buffers ([fcb82d6](https://github.com/PurrNet/PurrNet/commit/fcb82d6e3b2628d69077f3af15ad8cbee6e61a03))
+* scope identity discovery to dependent assemblies ([0a65ee0](https://github.com/PurrNet/PurrNet/commit/0a65ee0f6d89620d0103d5894fbf4177c56738ec))
+* trim component reference codec dependencies ([b83e524](https://github.com/PurrNet/PurrNet/commit/b83e52443d38325d6dbdcaa396c16af1edade6cd))
+
+## [1.24.2-beta.14](https://github.com/PurrNet/PurrNet/compare/v1.24.2-beta.13...v1.24.2-beta.14) (2026-10-15)
+
+
+### Bug Fixes
+
+* Delta memory key and baseline decode ([4e2786c](https://github.com/PurrNet/PurrNet/commit/4e2786c9fe1d9f870089ce0431011c6829e7494b))
+
+## [1.24.2-beta.13](https://github.com/PurrNet/PurrNet/compare/v1.24.2-beta.12...v1.24.2-beta.13) (2026-10-15)
+
+
+### Bug Fixes
+
+* NT absolute position memory ([1b43675](https://github.com/PurrNet/PurrNet/commit/1b43675b795ceb1724fb9a656fe6b2a0ecafa204))
+
+## [1.24.2-beta.12](https://github.com/PurrNet/PurrNet/compare/v1.24.2-beta.11...v1.24.2-beta.12) (2026-10-15)
+
+
+### Bug Fixes
+
+* Steam queue drain fix ([366bbde](https://github.com/PurrNet/PurrNet/commit/366bbdee2b2d13de98d6efb4fe132ec9a5a7b7d5))
+
+## [1.24.2-beta.11](https://github.com/PurrNet/PurrNet/compare/v1.24.2-beta.10...v1.24.2-beta.11) (2026-10-15)
+
+
+### Bug Fixes
+
+* Network rigidbody math safety ([3a10b12](https://github.com/PurrNet/PurrNet/commit/3a10b12e962568cedcc41bb2305ada349a8a845c))
+
+## [1.24.2-beta.10](https://github.com/PurrNet/PurrNet/compare/v1.24.2-beta.9...v1.24.2-beta.10) (2026-10-14)
+
+
+### Bug Fixes
+
+* stop SyncVar ticking once the connection is gone ([e92a261](https://github.com/PurrNet/PurrNet/commit/e92a261acc1a78331d3505bb7a2f3f91107dbc83))
+
+## [1.24.2-beta.9](https://github.com/PurrNet/PurrNet/compare/v1.24.2-beta.8...v1.24.2-beta.9) (2026-10-14)
+
+
+### Bug Fixes
+
+* **delta:** harden baseline resync and restore delta compression ([09e41d8](https://github.com/PurrNet/PurrNet/commit/09e41d84e36f4efffe10f403e9e85d1a5131ad7a))
+
+## [1.24.2-beta.8](https://github.com/PurrNet/PurrNet/compare/v1.24.2-beta.7...v1.24.2-beta.8) (2026-10-14)
+
+
+### Bug Fixes
+
+* **delta:** receiver rejects deltas against a missing baseline and requests a full resync (DeltaBaselineMissing), ack floor; reset prevType on ack-batch MTU split; regression tests ([e1ddc8c](https://github.com/PurrNet/PurrNet/commit/e1ddc8cfb7bf3d46920104d4fa68f8d28d23069b))
+
+## [1.24.2-beta.7](https://github.com/PurrNet/PurrNet/compare/v1.24.2-beta.6...v1.24.2-beta.7) (2026-10-14)
+
+
+### Bug Fixes
+
+* deliver host client RPCs in-process so they arrive before a despawn ([0f45d19](https://github.com/PurrNet/PurrNet/commit/0f45d192fec649ecaa39d77aec66a2437fea06bb))
+
+## [1.24.2-beta.6](https://github.com/PurrNet/PurrNet/compare/v1.24.2-beta.5...v1.24.2-beta.6) (2026-10-14)
+
+
+### Bug Fixes
+
+* Quiter steam failures ([d6bd5e9](https://github.com/PurrNet/PurrNet/commit/d6bd5e92a3bc017b0a3aafbae2c732fdf41fa95c))
+
+## [1.24.2-beta.5](https://github.com/PurrNet/PurrNet/compare/v1.24.2-beta.4...v1.24.2-beta.5) (2026-10-14)
+
+
+### Bug Fixes
+
+* code stripping issue ([59eae08](https://github.com/PurrNet/PurrNet/commit/59eae08d83c58b56a3df68d6067ddd389d71b3bf))
+
+## [1.24.2-beta.4](https://github.com/PurrNet/PurrNet/compare/v1.24.2-beta.3...v1.24.2-beta.4) (2026-10-13)
+
+
+### Bug Fixes
+
+* mark dep of unity UI ([5f46872](https://github.com/PurrNet/PurrNet/commit/5f46872d799932c8a67e24e5f89bbd50c95cfc5c))
+
+## [1.24.2-beta.3](https://github.com/PurrNet/PurrNet/compare/v1.24.2-beta.2...v1.24.2-beta.3) (2026-10-12)
+
+
+### Bug Fixes
+
+* Steam connection logging improvements ([0d8ae53](https://github.com/PurrNet/PurrNet/commit/0d8ae53d03cabb99576568690c2f6456cd0f981d))
+
+## [1.24.2-beta.2](https://github.com/PurrNet/PurrNet/compare/v1.24.2-beta.1...v1.24.2-beta.2) (2026-10-08)
+
+
+### Performance Improvements
+
+* ClientDeltaTracker boxing (GC) ([6772cae](https://github.com/PurrNet/PurrNet/commit/6772cae823011cc2d2644daf909abf5b3d8883ec))
+
+## [1.24.2-beta.1](https://github.com/PurrNet/PurrNet/compare/v1.24.1...v1.24.2-beta.1) (2026-10-07)
+
+
+### Bug Fixes
+
+* visibility edge cases with stacked identities, hidden parents and ([960be3d](https://github.com/PurrNet/PurrNet/commit/960be3d013f9a97426be23452699569d6a14b803))
+
+## [1.24.1](https://github.com/PurrNet/PurrNet/compare/v1.24.0...v1.24.1) (2026-10-06)
+
+
+### Bug Fixes
+
+* adaptive sync big deltas not being corrected properly ([273fc70](https://github.com/PurrNet/PurrNet/commit/273fc70a67440df7849a2e91db5f120e59b11f8e))
+
+## [1.24.1-beta.1](https://github.com/PurrNet/PurrNet/compare/v1.24.0...v1.24.1-beta.1) (2026-10-06)
+
+
+### Bug Fixes
+
+* adaptive sync big deltas not being corrected properly ([273fc70](https://github.com/PurrNet/PurrNet/commit/273fc70a67440df7849a2e91db5f120e59b11f8e))
+
+# [1.24.0](https://github.com/PurrNet/PurrNet/compare/v1.23.0...v1.24.0) (2026-10-05)
+
+
+### Bug Fixes
+
+* allow to sync transform from the rollback module ([d32329d](https://github.com/PurrNet/PurrNet/commit/d32329dfec7f562f06e335e31a13d6e375e118d0))
+* allow users to manually input api key to login ([ed43ed3](https://github.com/PurrNet/PurrNet/commit/ed43ed3207cca1b3ff2e4de6a9b7fb93df6d2a7b))
+* clear error instead of NRE when sending RPCs from an identity left ([b83be04](https://github.com/PurrNet/PurrNet/commit/b83be04d016c857d24e25f3e95943992a9a9f00e))
+* clear old state to avoid stale data ([3a57e0b](https://github.com/PurrNet/PurrNet/commit/3a57e0b3d10ea031bd16644371fce03ccab3e175))
+* codegen bug on IL2CPP ([b7f8192](https://github.com/PurrNet/PurrNet/commit/b7f8192708c9d0a8381986a95d7afb4c09129c0c))
+* despawn and async destroy optimizations ([bba8b17](https://github.com/PurrNet/PurrNet/commit/bba8b179e9452da75440d38e7ae3eb19a7929dfb))
+* Domain reload issue ([5ea6fba](https://github.com/PurrNet/PurrNet/commit/5ea6fbae378a544ad134ea2bdb6ea65a457aa430))
+* don't trust senderId from client for RPC authorization ([073c051](https://github.com/PurrNet/PurrNet/commit/073c051451865b0066f5b0813970ecb6d6e8177c))
+* dont rely on auto sync here ([3b23e6e](https://github.com/PurrNet/PurrNet/commit/3b23e6ecebb24708b996e4b1e5f00f1855769501))
+* DontDestroyOnLoad scene invalid on second play session with domain ([21e4058](https://github.com/PurrNet/PurrNet/commit/21e405814ea927adcb3c509c2e7b6c518055980f))
+* Enforce receive timeout on WebGL clients ([5c683e3](https://github.com/PurrNet/PurrNet/commit/5c683e390b965176be62f4188b4c79be6babf406))
+* equality wasn't bit accurate, for example Vector3 uses a distance check; this broke PurrDiction under specific situations with determinism ([0a07e80](https://github.com/PurrNet/PurrNet/commit/0a07e803875e47b7a102034d914415fe0ad016b7))
+* finalize timeouts promptly and preserve disconnect reas ([3360e60](https://github.com/PurrNet/PurrNet/commit/3360e60b56530a12f2b86f35d72edabe770cbf0b))
+* fragmentation layer, resist incomplete-fragment spam and ordinary ([99d3d3d](https://github.com/PurrNet/PurrNet/commit/99d3d3d6c411946d0c27f7a532452385f455efb7))
+* IL code gen on CoreCLR ([42eff6f](https://github.com/PurrNet/PurrNet/commit/42eff6f3206c4a8593c716017a405f29e694f2ec))
+* implement missing timeout setting in WebTransport ([0bcc193](https://github.com/PurrNet/PurrNet/commit/0bcc19341a482be1fd4e256b94efa4e1a8b12014))
+* LiteNetLib reliable messages robustness ([d5d5c12](https://github.com/PurrNet/PurrNet/commit/d5d5c12aa1f654c99fc1e3ef4f8e1b74eb0617ef))
+* Network Rigidbody buffer buildup ([74f322b](https://github.com/PurrNet/PurrNet/commit/74f322baa396fd17f696342d6b4b65aa0eb5aac1))
+* NetworkRigidbody no longer snaps back to states captured before a teleport ([f7a3f79](https://github.com/PurrNet/PurrNet/commit/f7a3f79176c2a1208047594fbff17daf625b7819))
+* parent traversal could walk the path on newly spawned networked prefabs causing them to nest weirdly ([e1c15d8](https://github.com/PurrNet/PurrNet/commit/e1c15d883b34e898e7a132c9772c5db5a4e0d30b))
+* reserve id blocks and allow client-side manual despawn ([ddddc45](https://github.com/PurrNet/PurrNet/commit/ddddc4574d7db81bb29c79c9595b20243954f7e0))
+* scrub forged senderId from packet ([e8b21e7](https://github.com/PurrNet/PurrNet/commit/e8b21e7a9bba8f404ad6610dc9cee0417dd2c3cf))
+* security patches ([49d7d7f](https://github.com/PurrNet/PurrNet/commit/49d7d7f6b68bcc5b18a4092d6bfd0e299c6b59ae))
+* SteamTransport improvements ([94a020f](https://github.com/PurrNet/PurrNet/commit/94a020ff6c0caf90bedfecbcc65359fd6bffe1a5))
+* strip all compiler errors and some more profiler markers ([f30c0df](https://github.com/PurrNet/PurrNet/commit/f30c0df9156d0bdcb2fcfa28d711b543c6e8ed40))
+* syncbigdata bug ([96f5ecd](https://github.com/PurrNet/PurrNet/commit/96f5ecdb23f207b4c7752cf39947389637486920))
+* SyncBigData bug ([7ecf113](https://github.com/PurrNet/PurrNet/commit/7ecf113f6341feef55b26b5ae953964857d0adf3))
+* SyncVar class value comparison ([5ba7b78](https://github.com/PurrNet/PurrNet/commit/5ba7b78a9a1300cc4e852b2272c2fc3fbed7d36c))
+* UTP silently dropping reliable packets when the send window is full ([fcaaae9](https://github.com/PurrNet/PurrNet/commit/fcaaae9d8c444905a74ddbbff2c34d9078947baa))
+
+
+### Features
+
+* EditorAttributes compatibility ([66ae01c](https://github.com/PurrNet/PurrNet/commit/66ae01c882a5b34f24ec31f2d5759dce8548e746))
+* heartbeat support for web transport ([5c87442](https://github.com/PurrNet/PurrNet/commit/5c87442e70ff788373f8115152c8682dc0dcb1d8))
+* include Alchemy support (editor attributes sort of thing) ([b40657b](https://github.com/PurrNet/PurrNet/commit/b40657bb2e43f0c7c3a0785fe563381f39c1af78))
+* introduce a deffer Destroy (despawn) method for big instances ([6db0b88](https://github.com/PurrNet/PurrNet/commit/6db0b8891d8685f42cf59c96b512b43b87a4cef3))
+* Network Rigidbody 2D base ([cdc23f7](https://github.com/PurrNet/PurrNet/commit/cdc23f7891fd272309a82b1826188809f864d9f5))
+* PurrTransport project relay for production ([73c8466](https://github.com/PurrNet/PurrNet/commit/73c8466c4df3ca255b2571ae101f4eccf015c78a))
+
+
+### Performance Improvements
+
+* async destroy ([5e8a30b](https://github.com/PurrNet/PurrNet/commit/5e8a30bc2fa7474a20b5337ea2a87c8e24895fb4))
+* ListPool and MyersPacking GC improvements ([731e77c](https://github.com/PurrNet/PurrNet/commit/731e77cd74b9e3362208b9c6b32ebb59cf4783c4))
+* NetworkTransform idle cost is measured around 10x lower ([563ba91](https://github.com/PurrNet/PurrNet/commit/563ba912390dd4912208dbdd551d35499fc2c8a0))
+* RLE compressed ownership change packing ([1127ec3](https://github.com/PurrNet/PurrNet/commit/1127ec36e0b03c167489347a00ad54e2fb061240))
+* stop boxing DisposableList in delta packing ([51d6abd](https://github.com/PurrNet/PurrNet/commit/51d6abde0d532ab818cbc357d6646a319af0789f))
+
+# [1.24.0-beta.31](https://github.com/PurrNet/PurrNet/compare/v1.24.0-beta.30...v1.24.0-beta.31) (2026-10-05)
+
+
+### Features
+
+* include Alchemy support (editor attributes sort of thing) ([b40657b](https://github.com/PurrNet/PurrNet/commit/b40657bb2e43f0c7c3a0785fe563381f39c1af78))
+
+# [1.24.0-beta.30](https://github.com/PurrNet/PurrNet/compare/v1.24.0-beta.29...v1.24.0-beta.30) (2026-10-05)
+
+
+### Bug Fixes
+
+* IL code gen on CoreCLR ([42eff6f](https://github.com/PurrNet/PurrNet/commit/42eff6f3206c4a8593c716017a405f29e694f2ec))
+
+# [1.24.0-beta.29](https://github.com/PurrNet/PurrNet/compare/v1.24.0-beta.28...v1.24.0-beta.29) (2026-10-05)
+
+
+### Features
+
+* EditorAttributes compatibility ([66ae01c](https://github.com/PurrNet/PurrNet/commit/66ae01c882a5b34f24ec31f2d5759dce8548e746))
+
+# [1.24.0-beta.28](https://github.com/PurrNet/PurrNet/compare/v1.24.0-beta.27...v1.24.0-beta.28) (2026-10-05)
+
+
+### Bug Fixes
+
+* security patches ([49d7d7f](https://github.com/PurrNet/PurrNet/commit/49d7d7f6b68bcc5b18a4092d6bfd0e299c6b59ae))
+
+# [1.24.0-beta.27](https://github.com/PurrNet/PurrNet/compare/v1.24.0-beta.26...v1.24.0-beta.27) (2026-10-03)
+
+
+### Bug Fixes
+
+* UTP silently dropping reliable packets when the send window is full ([fcaaae9](https://github.com/PurrNet/PurrNet/commit/fcaaae9d8c444905a74ddbbff2c34d9078947baa))
+
+# [1.24.0-beta.26](https://github.com/PurrNet/PurrNet/compare/v1.24.0-beta.25...v1.24.0-beta.26) (2026-10-03)
+
+
+### Performance Improvements
+
+* ListPool and MyersPacking GC improvements ([731e77c](https://github.com/PurrNet/PurrNet/commit/731e77cd74b9e3362208b9c6b32ebb59cf4783c4))
+
+# [1.24.0-beta.25](https://github.com/PurrNet/PurrNet/compare/v1.24.0-beta.24...v1.24.0-beta.25) (2026-10-02)
+
+
+### Performance Improvements
+
+* stop boxing DisposableList in delta packing ([51d6abd](https://github.com/PurrNet/PurrNet/commit/51d6abde0d532ab818cbc357d6646a319af0789f))
+
+# [1.24.0-beta.24](https://github.com/PurrNet/PurrNet/compare/v1.24.0-beta.23...v1.24.0-beta.24) (2026-10-01)
+
+
+### Bug Fixes
+
+* codegen bug on IL2CPP ([b7f8192](https://github.com/PurrNet/PurrNet/commit/b7f8192708c9d0a8381986a95d7afb4c09129c0c))
+
+# [1.24.0-beta.23](https://github.com/PurrNet/PurrNet/compare/v1.24.0-beta.22...v1.24.0-beta.23) (2026-09-30)
+
+
+### Bug Fixes
+
+* SyncVar class value comparison ([5ba7b78](https://github.com/PurrNet/PurrNet/commit/5ba7b78a9a1300cc4e852b2272c2fc3fbed7d36c))
+
+# [1.24.0-beta.22](https://github.com/PurrNet/PurrNet/compare/v1.24.0-beta.21...v1.24.0-beta.22) (2026-09-30)
+
+
+### Bug Fixes
+
+* clear old state to avoid stale data ([3a57e0b](https://github.com/PurrNet/PurrNet/commit/3a57e0b3d10ea031bd16644371fce03ccab3e175))
+
+# [1.24.0-beta.21](https://github.com/PurrNet/PurrNet/compare/v1.24.0-beta.20...v1.24.0-beta.21) (2026-09-28)
+
+
+### Performance Improvements
+
+* RLE compressed ownership change packing ([1127ec3](https://github.com/PurrNet/PurrNet/commit/1127ec36e0b03c167489347a00ad54e2fb061240))
+
+# [1.24.0-beta.20](https://github.com/PurrNet/PurrNet/compare/v1.24.0-beta.19...v1.24.0-beta.20) (2026-09-28)
+
+
+### Bug Fixes
+
+* don't trust senderId from client for RPC authorization ([073c051](https://github.com/PurrNet/PurrNet/commit/073c051451865b0066f5b0813970ecb6d6e8177c))
+* scrub forged senderId from packet ([e8b21e7](https://github.com/PurrNet/PurrNet/commit/e8b21e7a9bba8f404ad6610dc9cee0417dd2c3cf))
+
+# [1.24.0-beta.19](https://github.com/PurrNet/PurrNet/compare/v1.24.0-beta.18...v1.24.0-beta.19) (2026-09-28)
+
+
+### Performance Improvements
+
+* NetworkTransform idle cost is measured around 10x lower ([563ba91](https://github.com/PurrNet/PurrNet/commit/563ba912390dd4912208dbdd551d35499fc2c8a0))
+
+# [1.24.0-beta.18](https://github.com/PurrNet/PurrNet/compare/v1.24.0-beta.17...v1.24.0-beta.18) (2026-09-28)
+
+
+### Bug Fixes
+
+* parent traversal could walk the path on newly spawned networked prefabs causing them to nest weirdly ([e1c15d8](https://github.com/PurrNet/PurrNet/commit/e1c15d883b34e898e7a132c9772c5db5a4e0d30b))
+
+# [1.24.0-beta.17](https://github.com/PurrNet/PurrNet/compare/v1.24.0-beta.16...v1.24.0-beta.17) (2026-09-27)
+
+
+### Bug Fixes
+
+* LiteNetLib reliable messages robustness ([d5d5c12](https://github.com/PurrNet/PurrNet/commit/d5d5c12aa1f654c99fc1e3ef4f8e1b74eb0617ef))
+
+# [1.24.0-beta.16](https://github.com/PurrNet/PurrNet/compare/v1.24.0-beta.15...v1.24.0-beta.16) (2026-09-26)
+
+
+### Bug Fixes
+
+* NetworkRigidbody no longer snaps back to states captured before a teleport ([f7a3f79](https://github.com/PurrNet/PurrNet/commit/f7a3f79176c2a1208047594fbff17daf625b7819))
+
+# [1.24.0-beta.15](https://github.com/PurrNet/PurrNet/compare/v1.24.0-beta.14...v1.24.0-beta.15) (2026-09-24)
+
+
+### Bug Fixes
+
+* clear error instead of NRE when sending RPCs from an identity left ([b83be04](https://github.com/PurrNet/PurrNet/commit/b83be04d016c857d24e25f3e95943992a9a9f00e))
+
+# [1.24.0-beta.14](https://github.com/PurrNet/PurrNet/compare/v1.24.0-beta.13...v1.24.0-beta.14) (2026-09-24)
+
+
+### Bug Fixes
+
+* DontDestroyOnLoad scene invalid on second play session with domain ([21e4058](https://github.com/PurrNet/PurrNet/commit/21e405814ea927adcb3c509c2e7b6c518055980f))
+
+# [1.24.0-beta.13](https://github.com/PurrNet/PurrNet/compare/v1.24.0-beta.12...v1.24.0-beta.13) (2026-09-24)
+
+
+### Bug Fixes
+
+* Network Rigidbody buffer buildup ([74f322b](https://github.com/PurrNet/PurrNet/commit/74f322baa396fd17f696342d6b4b65aa0eb5aac1))
+
+
+### Features
+
+* PurrTransport project relay for production ([73c8466](https://github.com/PurrNet/PurrNet/commit/73c8466c4df3ca255b2571ae101f4eccf015c78a))
+
+# [1.24.0-beta.13](https://github.com/PurrNet/PurrNet/compare/v1.24.0-beta.12...v1.24.0-beta.13) (2026-09-24)
+
+
+### Bug Fixes
+
+* Network Rigidbody buffer buildup ([74f322b](https://github.com/PurrNet/PurrNet/commit/74f322baa396fd17f696342d6b4b65aa0eb5aac1))
+
+
+### Features
+
+* PurrTransport project relay for production ([73c8466](https://github.com/PurrNet/PurrNet/commit/73c8466c4df3ca255b2571ae101f4eccf015c78a))
+
+# [1.24.0-beta.13](https://github.com/PurrNet/PurrNet/compare/v1.24.0-beta.12...v1.24.0-beta.13) (2026-09-24)
+
+
+### Features
+
+* PurrTransport project relay for production ([73c8466](https://github.com/PurrNet/PurrNet/commit/73c8466c4df3ca255b2571ae101f4eccf015c78a))
+
+# [1.24.0-beta.13](https://github.com/PurrNet/PurrNet/compare/v1.24.0-beta.12...v1.24.0-beta.13) (2026-09-23)
+
+
+### Features
+
+* PurrTransport project relay for production ([73c8466](https://github.com/PurrNet/PurrNet/commit/73c8466c4df3ca255b2571ae101f4eccf015c78a))
+
+# [1.24.0-beta.12](https://github.com/PurrNet/PurrNet/compare/v1.24.0-beta.11...v1.24.0-beta.12) (2026-09-22)
+
+
+### Bug Fixes
+
+* strip all compiler errors and some more profiler markers ([f30c0df](https://github.com/PurrNet/PurrNet/commit/f30c0df9156d0bdcb2fcfa28d711b543c6e8ed40))
+
+# [1.24.0-beta.11](https://github.com/PurrNet/PurrNet/compare/v1.24.0-beta.10...v1.24.0-beta.11) (2026-09-21)
+
+
+### Performance Improvements
+
+* async destroy ([5e8a30b](https://github.com/PurrNet/PurrNet/commit/5e8a30bc2fa7474a20b5337ea2a87c8e24895fb4))
+
+# [1.24.0-beta.10](https://github.com/PurrNet/PurrNet/compare/v1.24.0-beta.9...v1.24.0-beta.10) (2026-09-21)
+
+
+### Bug Fixes
+
+* finalize timeouts promptly and preserve disconnect reas ([3360e60](https://github.com/PurrNet/PurrNet/commit/3360e60b56530a12f2b86f35d72edabe770cbf0b))
+
+# [1.24.0-beta.9](https://github.com/PurrNet/PurrNet/compare/v1.24.0-beta.8...v1.24.0-beta.9) (2026-09-21)
+
+
+### Bug Fixes
+
+* Enforce receive timeout on WebGL clients ([5c683e3](https://github.com/PurrNet/PurrNet/commit/5c683e390b965176be62f4188b4c79be6babf406))
+* implement missing timeout setting in WebTransport ([0bcc193](https://github.com/PurrNet/PurrNet/commit/0bcc19341a482be1fd4e256b94efa4e1a8b12014))
+
+
+### Features
+
+* heartbeat support for web transport ([5c87442](https://github.com/PurrNet/PurrNet/commit/5c87442e70ff788373f8115152c8682dc0dcb1d8))
+
+# [1.24.0-beta.8](https://github.com/PurrNet/PurrNet/compare/v1.24.0-beta.7...v1.24.0-beta.8) (2026-09-20)
+
+
+### Bug Fixes
+
+* SteamTransport improvements ([94a020f](https://github.com/PurrNet/PurrNet/commit/94a020ff6c0caf90bedfecbcc65359fd6bffe1a5))
+
+# [1.24.0-beta.7](https://github.com/PurrNet/PurrNet/compare/v1.24.0-beta.6...v1.24.0-beta.7) (2026-09-18)
+
+
+### Bug Fixes
+
+* Domain reload issue ([5ea6fba](https://github.com/PurrNet/PurrNet/commit/5ea6fbae378a544ad134ea2bdb6ea65a457aa430))
+
+# [1.24.0-beta.6](https://github.com/PurrNet/PurrNet/compare/v1.24.0-beta.5...v1.24.0-beta.6) (2026-09-17)
+
+
+### Bug Fixes
+
+* despawn and async destroy optimizations ([bba8b17](https://github.com/PurrNet/PurrNet/commit/bba8b179e9452da75440d38e7ae3eb19a7929dfb))
+
+# [1.24.0-beta.5](https://github.com/PurrNet/PurrNet/compare/v1.24.0-beta.4...v1.24.0-beta.5) (2026-09-17)
+
+
+### Features
+
+* introduce a deffer Destroy (despawn) method for big instances ([6db0b88](https://github.com/PurrNet/PurrNet/commit/6db0b8891d8685f42cf59c96b512b43b87a4cef3))
+
+# [1.24.0-beta.4](https://github.com/PurrNet/PurrNet/compare/v1.24.0-beta.3...v1.24.0-beta.4) (2026-09-15)
+
+
+### Bug Fixes
+
+* dont rely on auto sync here ([3b23e6e](https://github.com/PurrNet/PurrNet/commit/3b23e6ecebb24708b996e4b1e5f00f1855769501))
+
+# [1.24.0-beta.3](https://github.com/PurrNet/PurrNet/compare/v1.24.0-beta.2...v1.24.0-beta.3) (2026-09-14)
+
+
+### Bug Fixes
+
+* allow to sync transform from the rollback module ([d32329d](https://github.com/PurrNet/PurrNet/commit/d32329dfec7f562f06e335e31a13d6e375e118d0))
+
+# [1.24.0-beta.2](https://github.com/PurrNet/PurrNet/compare/v1.24.0-beta.1...v1.24.0-beta.2) (2026-09-14)
+
+
+### Bug Fixes
+
+* reserve id blocks and allow client-side manual despawn ([ddddc45](https://github.com/PurrNet/PurrNet/commit/ddddc4574d7db81bb29c79c9595b20243954f7e0))
+
+# [1.24.0-beta.1](https://github.com/PurrNet/PurrNet/compare/v1.23.1-beta.4...v1.24.0-beta.1) (2026-09-13)
+
+
+### Features
+
+* Network Rigidbody 2D base ([cdc23f7](https://github.com/PurrNet/PurrNet/commit/cdc23f7891fd272309a82b1826188809f864d9f5))
+
+## [1.23.1-beta.4](https://github.com/PurrNet/PurrNet/compare/v1.23.1-beta.3...v1.23.1-beta.4) (2026-09-13)
+
+
+### Bug Fixes
+
+* equality wasn't bit accurate, for example Vector3 uses a distance check; this broke PurrDiction under specific situations with determinism ([0a07e80](https://github.com/PurrNet/PurrNet/commit/0a07e803875e47b7a102034d914415fe0ad016b7))
+
+## [1.23.1-beta.3](https://github.com/PurrNet/PurrNet/compare/v1.23.1-beta.2...v1.23.1-beta.3) (2026-09-13)
+
+
+### Bug Fixes
+
+* syncbigdata bug ([96f5ecd](https://github.com/PurrNet/PurrNet/commit/96f5ecdb23f207b4c7752cf39947389637486920))
+* SyncBigData bug ([7ecf113](https://github.com/PurrNet/PurrNet/commit/7ecf113f6341feef55b26b5ae953964857d0adf3))
+
+## [1.23.1-beta.2](https://github.com/PurrNet/PurrNet/compare/v1.23.1-beta.1...v1.23.1-beta.2) (2026-09-13)
+
+
+### Bug Fixes
+
+* allow users to manually input api key to login ([ed43ed3](https://github.com/PurrNet/PurrNet/commit/ed43ed3207cca1b3ff2e4de6a9b7fb93df6d2a7b))
+
+## [1.23.1-beta.1](https://github.com/PurrNet/PurrNet/compare/v1.23.0...v1.23.1-beta.1) (2026-09-13)
+
+
+### Bug Fixes
+
+* fragmentation layer, resist incomplete-fragment spam and ordinary ([99d3d3d](https://github.com/PurrNet/PurrNet/commit/99d3d3d6c411946d0c27f7a532452385f455efb7))
+
+# [1.23.0](https://github.com/PurrNet/PurrNet/compare/v1.22.0...v1.23.0) (2026-09-12)
+
+
+### Bug Fixes
+
+* Async instantiation despawn ordering ([d75571a](https://github.com/PurrNet/PurrNet/commit/d75571a944849ec5a5486b964d3f21ec111c94df))
+* Async instantiation fix ([afc0a60](https://github.com/PurrNet/PurrNet/commit/afc0a608d6c7810fb2b3818f255deb361872a919))
+* async spawning reinforcement ([c052897](https://github.com/PurrNet/PurrNet/commit/c052897759acf10287f6b767769a0bd12546668d))
+* Awaitable ServerRpc returning an IPackedSimple struct returns ([9d61f33](https://github.com/PurrNet/PurrNet/commit/9d61f338a02a2467550eeff027e8f3d05e37fc44))
+* better float delta packer ([ec0638b](https://github.com/PurrNet/PurrNet/commit/ec0638bd74f6f85a1f11b17b2df0e4bb8407c096))
+* BitPacker duplicate bug ([9daf35f](https://github.com/PurrNet/PurrNet/commit/9daf35fbd7a6655e1d663da536ac67d0aba8cc3d))
+* camelCase consistency ([0bd00f1](https://github.com/PurrNet/PurrNet/commit/0bd00f1d09109149b7f36a4ae3cbeb5fccd3a325))
+* cleanup ([cee08b7](https://github.com/PurrNet/PurrNet/commit/cee08b74af42e6345014bc7bdb6c1b1d2d98bff4))
+* clear up some GC on the myers diff ([cdb25d0](https://github.com/PurrNet/PurrNet/commit/cdb25d0aec9ed298d86adb8b84e4d79602353ac9))
+* delta module cache ([e6274d7](https://github.com/PurrNet/PurrNet/commit/e6274d77ee4b40798376f1da9d0460536a7d0b3e))
+* delta registration bug ([3db7937](https://github.com/PurrNet/PurrNet/commit/3db793787ff3397a78df5cbeef3282a73e9e13e8))
+* Editor network prefabs/assets assets staying loaded forever in ([1fa89cb](https://github.com/PurrNet/PurrNet/commit/1fa89cb0b60da993648b0333b4343f4a64023f9b))
+* ensure siblings is populated before assuming ([2cced88](https://github.com/PurrNet/PurrNet/commit/2cced88490cc22d9b109068801d71a1536a753df))
+* error if parent is changed without permissions + revert to correct ([0871412](https://github.com/PurrNet/PurrNet/commit/08714126db53605d5b0ea29936e536f90d4f5ac8))
+* fast-path for when direct network children are 0 ([81668bd](https://github.com/PurrNet/PurrNet/commit/81668bd45abec6bb5dce092638c3770416ca84d2))
+* forgot to push file ([a256909](https://github.com/PurrNet/PurrNet/commit/a2569099aefbac4a7594a29b3853edbe62cc832d))
+* frame-accurate RTT; immediate rpcs also send on the same frame ([6ab4fad](https://github.com/PurrNet/PurrNet/commit/6ab4fadd785d2c3f5bd5f70c9b3506623d7fd400))
+* guard scene handle hash for Unity 6000.5 ([724db75](https://github.com/PurrNet/PurrNet/commit/724db757728ddb0a167a0a57b461502f4c7181fe))
+* IL2CPP function pointer crashes webgl when exceptions are disabled ([1a7dbc3](https://github.com/PurrNet/PurrNet/commit/1a7dbc3692e7f2e83e7a3bf2f7cdd3e3a134f2e5))
+* ILProcessing for unity 6.6 ([bdbbb82](https://github.com/PurrNet/PurrNet/commit/bdbbb8205c66f8729f707892e201f582a2c74824))
+* improve NetworkIdentity direct children lookup ([dbb56b7](https://github.com/PurrNet/PurrNet/commit/dbb56b7683f9cece31b3d9d4cd4818b26033fce5))
+* improve new updates (perf + gc) ([21e4bfc](https://github.com/PurrNet/PurrNet/commit/21e4bfc1def19e626e08eb4852410398d46564a4))
+* improved delta packers for other primitive types ([5d1ca99](https://github.com/PurrNet/PurrNet/commit/5d1ca99b5890c7a6653454e7b065ff9290e64491))
+* improving on the adaptive NT CPU usage ([1200724](https://github.com/PurrNet/PurrNet/commit/12007249941e6f8ab82feb966e7c595253ee18c5))
+* include `com.uniy.mathematics` dep ([375ce4b](https://github.com/PurrNet/PurrNet/commit/375ce4bc50ac8893e7a3cf312c3f2ce2e3f30c14))
+* keep interned paths internal and reuse owned path buffers ([9fa9f3e](https://github.com/PurrNet/PurrNet/commit/9fa9f3e9fe75856eadce90f253ab854d4e89c2bb))
+* lower GC from NetworkTransform delegates, add a handler and RemoveAt for PurrAction with O(1) removal time ([6368f93](https://github.com/PurrNet/PurrNet/commit/6368f931d10ad6f828cef240f7c81e35e4bc2e72))
+* Making up for path delay with pings ([e2c160a](https://github.com/PurrNet/PurrNet/commit/e2c160abb995a65e4f34a6e8e8ff822d56ff2c35))
+* move OwnerOnly to be an override of NetworkModule ([58e4984](https://github.com/PurrNet/PurrNet/commit/58e4984dc61b8936701c608ecba3c7ac5174ef82))
+* network animator auto sync also syncs layer weights ([8c4b376](https://github.com/PurrNet/PurrNet/commit/8c4b37661de77246454abb0aa933b9f74760ab2e))
+* network transform shared baseline ([33ebf20](https://github.com/PurrNet/PurrNet/commit/33ebf20dce3e0b7200ef79d0aeeafc12ecfc36cc))
+* NetworkRigidbody origin-aware reworks ([a887b17](https://github.com/PurrNet/PurrNet/commit/a887b17645b21553cac01fd11229993978127bf7))
+* NetworkTransform ownership transfers smoothly transitions instead of teleporting ([b8fafaf](https://github.com/PurrNet/PurrNet/commit/b8fafaf740d12b85690d275b3a625f0f8e053829))
+* NetworkTransform registration regression ([5725df0](https://github.com/PurrNet/PurrNet/commit/5725df091f703f3d07fd233b90870ff6eb09d7a0))
+* not sure why my unity has something not on the website ([9df82f5](https://github.com/PurrNet/PurrNet/commit/9df82f5d66bc44b1f852787d70a90e82aec265e9))
+* NT ACK correctness ([2b7fd72](https://github.com/PurrNet/PurrNet/commit/2b7fd72b7e08df530ea0007664d490563e214f3e))
+* optimize litenetlib batching for single packets ([b83d746](https://github.com/PurrNet/PurrNet/commit/b83d746982bbbc97542811ec07353c62ac1056bb))
+* parenting and NT smoothness ([61d2e13](https://github.com/PurrNet/PurrNet/commit/61d2e139b507d8e617b28fee303c9096a5dcc181))
+* Performance boost for new PurrAction ([2a80252](https://github.com/PurrNet/PurrNet/commit/2a80252cc80b8567393a021053ad1c3150ac63a1))
+* Pinging fix for Steam ([e6f423e](https://github.com/PurrNet/PurrNet/commit/e6f423e86bab3ebb6c8c30dbe6cc68b99f3873d8))
+* PlayerSpawner not spawning if DespawnIfOwnerDisconnects = false && ([62b2a7f](https://github.com/PurrNet/PurrNet/commit/62b2a7f7f32bb15580c418a14df2c71134e8945c))
+* Pre-connection pinging support ([538e959](https://github.com/PurrNet/PurrNet/commit/538e959655c3026a3a886d9d0074782ec5c94716))
+* PurrAction guard against null entries ([d489ca5](https://github.com/PurrNet/PurrNet/commit/d489ca56753785dce283289df76f2a9a6bb9d432))
+* purrequality GC boxing ([4a97291](https://github.com/PurrNet/PurrNet/commit/4a972912e42c226f4fc424ad898e2f8476294af6))
+* PurrNet new icons ([778eba1](https://github.com/PurrNet/PurrNet/commit/778eba12a87ba7d5f5d2d8d0677ffe1dc7268a84))
+* purrnet package manager installation process ([a266046](https://github.com/PurrNet/PurrNet/commit/a266046d2d5a5e5bf27b41dae4bbf180508cd8a7))
+* Removed PurrChat from toolbar ([ed451d5](https://github.com/PurrNet/PurrNet/commit/ed451d5ce3555df05c2d8386b24df5a981c29e3a))
+* reusing shared data instead of re-packing each time ([c0928ba](https://github.com/PurrNet/PurrNet/commit/c0928ba78641efe709c5fefa73e13e5e3eab055b))
+* revert NT ACK patch, it was not worth it ([32e6053](https://github.com/PurrNet/PurrNet/commit/32e6053cabbd570e8d3105326ce0ffae513a9744))
+* scene reload cleanup issue ([762ee79](https://github.com/PurrNet/PurrNet/commit/762ee7987ccfebe7f5ffb5bc1b6efcfd17c43d2d))
+* scene scoped assets test + fixes ([325c740](https://github.com/PurrNet/PurrNet/commit/325c740e945ba7b1206a0509e6c672f9517dd02b))
+* shared baseline for delta module ([c3af09d](https://github.com/PurrNet/PurrNet/commit/c3af09d0567892d6033e3929f47387aad597628f))
+* Statistics manager improved initial ping & reporting ([cbfabac](https://github.com/PurrNet/PurrNet/commit/cbfabacfb06c28ed82bfbe3b1e40f165d60262c8))
+* SyncBigData resilience and bad config for non "unsafe" network ([dc5ba05](https://github.com/PurrNet/PurrNet/commit/dc5ba051d3dc4f7550048b0839d3e89793f6df70))
+* SyncEvent bitpacker bug ([5359f7b](https://github.com/PurrNet/PurrNet/commit/5359f7be26e7c7ae7dea566eed285fe3c19982c3))
+* syncvar bug and tests to ensure we dont regress ([2aea0b7](https://github.com/PurrNet/PurrNet/commit/2aea0b7ddeb940b7a44b8b93e4f39967865dc8d5))
+* Timing of instance handler to subsystem registration ([3c0f676](https://github.com/PurrNet/PurrNet/commit/3c0f676b75f33c613576077ae544f1dcb19e7dfc))
+* transports can now flush per targer ([e982797](https://github.com/PurrNet/PurrNet/commit/e98279774e484a1fa71304d1ebeee1ca144a946f))
+* typo ([96816eb](https://github.com/PurrNet/PurrNet/commit/96816ebe58c4fff3eaa757cab73778805d8131f9))
+* UDP GC for .netstandard ([6e7668c](https://github.com/PurrNet/PurrNet/commit/6e7668cfd28711da0a6db6d8d868688c03e06e90))
+* unity 2022 bad api ([b716b9c](https://github.com/PurrNet/PurrNet/commit/b716b9ca1da75d43db079271222dacc40018bcee))
+* when using Purrnet, Object.DontDestroyOnLoad() can fail ([2370872](https://github.com/PurrNet/PurrNet/commit/237087254d76d0cafa9f55c40ce1d2368caae0be))
+
+
+### Features
+
+* [OwnerOnly] for sync types, this is a common case to not dealing ([6e597de](https://github.com/PurrNet/PurrNet/commit/6e597de06e08b902a189dc1cfba566483a6f9023))
+* allow a custom prefab resolver for custom resolution of prefabs ([d1f1caa](https://github.com/PurrNet/PurrNet/commit/d1f1caa0374252cfbefd4c026de12a6ed7408c79))
+* allow to pickup network prefabs directly from scene references ([fd3852f](https://github.com/PurrNet/PurrNet/commit/fd3852fc494fc1f8fb677843847c52a16394266b))
+* NetworkScenePrefabs/Assets ([1ab95e6](https://github.com/PurrNet/PurrNet/commit/1ab95e63f0271912241ba0dfe99180b1a54ff6ac))
+* purrtransport webrtc direct P2P ([1ece06d](https://github.com/PurrNet/PurrNet/commit/1ece06d42edbb0be76e8b1704ec80d631843fb14))
+* WebRTC for PurrTransport ([a7da514](https://github.com/PurrNet/PurrNet/commit/a7da514b776622af3b6a8b56c45899c4f32ad7da))
+
+
+### Performance Improvements
+
+* avoid boxed enumerator when clearing observers ([af90813](https://github.com/PurrNet/PurrNet/commit/af90813c65e528a8af64fbd62be0ae8f6c1511e1))
+* avoid boxed enumerator when despawning pooled hierarchies ([6f8d089](https://github.com/PurrNet/PurrNet/commit/6f8d089d6358748c44eb1186a56ae703483359c7))
+* avoid boxing on scene id lookups ([86cc45d](https://github.com/PurrNet/PurrNet/commit/86cc45d7f362ff99e4c0f61f91345c726b997b80))
+* avoid closure alloc when clearing failed async observer roots ([b876833](https://github.com/PurrNet/PurrNet/commit/b8768331abba33bf2f8c6ac2bac6125348415440))
+* cut spawn churn garbage and per-player finish packets ([2e630ad](https://github.com/PurrNet/PurrNet/commit/2e630ad88c6cae46618b700e8e6d7fe261e4700a))
+* dispatch generated module initializers without reflection ([dd1133e](https://github.com/PurrNet/PurrNet/commit/dd1133e6f0702126b53f8270718fc093360b1f61))
+* drop interned paths when pools are cleared ([ef95034](https://github.com/PurrNet/PurrNet/commit/ef9503457e05769cb6b9de80c6998e3b5dd8b344))
+* editor IL processing improvements ([21e89a9](https://github.com/PurrNet/PurrNet/commit/21e89a903dcdd41a08885d13e25b485a09faadd9))
+* expose interned nearest parent paths as read only ([3ca5811](https://github.com/PurrNet/PurrNet/commit/3ca5811e6d42089d7586623b842ecd85a95d4e0e))
+* improve editor compilation times further ([572fd0a](https://github.com/PurrNet/PurrNet/commit/572fd0a7e3f15b3d951a38a899d50a6e71b734c0))
+* improve visibility and cache sibling components ([550987b](https://github.com/PurrNet/PurrNet/commit/550987bab7d74411ef82208cb70fe47ae6976b54))
+* intern nearest parent paths to avoid per spawn allocations ([bf5ba3e](https://github.com/PurrNet/PurrNet/commit/bf5ba3e5c9d38a071dead34d1a436a5b5011b870))
+* introduce a new `OnObserversAdded` with a list of batches; cache visibility results; NetworkTransform uses new observer event for fanout ([0bf65a6](https://github.com/PurrNet/PurrNet/commit/0bf65a68aec2e4a8811f2ff27cc37d13b6e95666))
+* NetworkTransform per-client replay ([efadd94](https://github.com/PurrNet/PurrNet/commit/efadd94c90c604ca982fe550e5cab09d77047ebd))
+* resolve prefab data by lookup instead of scanning ([38b3964](https://github.com/PurrNet/PurrNet/commit/38b3964db1af53401a667a5670918b04f9bd8fe5))
+* reuse direct children list in PreparePrefabInfo ([657fe19](https://github.com/PurrNet/PurrNet/commit/657fe194f772da4a62863539ac9b99e7bfd08fd8))
+* reuse interpolation buffers across respawns ([a5603cc](https://github.com/PurrNet/PurrNet/commit/a5603cc9c33310430473d8b7cc6d3c8dd044b7d7))
+* udp reliable messages now coalesce while queued ([f046c4c](https://github.com/PurrNet/PurrNet/commit/f046c4c26bf5fab20bc79daf4f3f0788bc7a8ac5))
+
 # [1.23.0-beta.51](https://github.com/PurrNet/PurrNet/compare/v1.23.0-beta.50...v1.23.0-beta.51) (2026-09-11)
 
 

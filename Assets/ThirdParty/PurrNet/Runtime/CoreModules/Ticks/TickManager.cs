@@ -6,6 +6,7 @@ using UnityEngine;
 
 namespace PurrNet.Modules
 {
+    [PackerDependencies]
     public class TickManager : INetworkModule, IUpdate, IPromoteToServerModule
     {
         /// <summary>
@@ -129,12 +130,15 @@ namespace PurrNet.Modules
         private uint _syncedTick;
         private float _lastSyncTime = -99;
         private double _lastTickTime;
-        private const int MaxTickPerFrame = 5;
+        public const int defaultMaxTicksPerFrame = 5;
+        private readonly int _maxTicksPerFrame;
 
         private readonly BroadcastModule _broadcaster;
 
-        public TickManager(int tickRate, INetworkManager nm, BroadcastModule broadcaster, bool asServer)
+        public TickManager(int tickRate, INetworkManager nm, BroadcastModule broadcaster, bool asServer,
+            int maxTicksPerFrame = defaultMaxTicksPerFrame)
         {
+            _maxTicksPerFrame = Math.Max(1, maxTicksPerFrame);
             _asServer = asServer;
             _identityTicks = new PurrAction<NetworkIdentity>(
                 asServer ? static identity => identity.ServerTick() : static identity => identity.ClientTick(), 256);
@@ -209,7 +213,9 @@ namespace PurrNet.Modules
                 localTick++;
                 floatingPoint = 0;
 
-                bool triggerNormalTicks = ticksHandled < MaxTickPerFrame;
+                bool triggerNormalTicks = ticksHandled < _maxTicksPerFrame;
+                hasQueuedTicks = ticksHandled + 1 < _maxTicksPerFrame &&
+                                 _lastTickTime + interval <= Time.unscaledTimeAsDouble;
 
                 if (triggerNormalTicks)
                     onPreTick?.Invoke();
@@ -229,7 +235,14 @@ namespace PurrNet.Modules
 
                 ticksHandled++;
             }
+
+            hasQueuedTicks = false;
         }
+
+        /// <summary>
+        /// True while catching up when another normal tick follows in this same frame.
+        /// </summary>
+        public bool hasQueuedTicks { get; private set; }
         
         internal int AddIdentityTick(NetworkIdentity identity) => _identityTicks.Add(identity);
 

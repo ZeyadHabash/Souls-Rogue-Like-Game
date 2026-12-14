@@ -6,6 +6,13 @@
 #define STEAMWORKS_NET_PACKAGE
 #endif
 
+#if STEAMWORKS_NET_PACKAGE
+#if PURRNET_FACEPUNCH
+#error Steamworks.NET and Facepunch.Steamworks are both installed. They declare the same types and cannot share a project: remove one of them in the Package Manager.
+#endif
+#undef PURRNET_FACEPUNCH
+#endif
+
 using System;
 using System.Collections.Generic;
 using PurrNet.Transports;
@@ -16,7 +23,7 @@ namespace PurrNet.Steam
 {
     [DefaultExecutionOrder(-100)]
     [AddComponentMenu("PurrNet/Transport/Steam Transport")]
-    public partial class SteamTransport : GenericTransport, ITransport
+    public partial class SteamTransport : GenericTransport, ITransport, IHostMigrationPeerEndpointTransport
     {
         [Header("Server Settings")] [SerializeField]
         private ushort _serverPort = 5003;
@@ -26,6 +33,36 @@ namespace PurrNet.Steam
 
         [Header("Client Settings")] [SerializeField]
         private string _address = "127.0.0.1";
+
+        [Header("Send Settings (Per Connection)")]
+        [SerializeField, Min(1), InspectorName("Send Rate (KiB/s)")]
+        [Tooltip("Per-connection Steam send rate in KiB/s. Must be positive. Applies on the next connect or listen.")]
+        private int _sendRateKiBPerSecond = SteamSendSettings.DefaultRateKiBPerSecond;
+
+        [SerializeField, Min(SteamSendSettings.MinBufferSizeKiB), InspectorName("Send Buffer Size (KiB)")]
+        [Tooltip("Per-connection Steam send buffer in KiB. Minimum 16 KiB to fit a reliable packet. " +
+                 "Applies on the next connect or listen.")]
+        private int _sendBufferSizeKiB = SteamSendSettings.DefaultBufferSizeKiB;
+
+        public int sendRateKiBPerSecond
+        {
+            get => _sendRateKiBPerSecond;
+            set
+            {
+                SteamSendSettings.ToBytes(value, nameof(sendRateKiBPerSecond));
+                _sendRateKiBPerSecond = value;
+            }
+        }
+
+        public int sendBufferSizeKiB
+        {
+            get => _sendBufferSizeKiB;
+            set
+            {
+                SteamSendSettings.BufferSizeToBytes(value, nameof(sendBufferSizeKiB));
+                _sendBufferSizeKiB = value;
+            }
+        }
 
         public ushort serverPort
         {
@@ -67,17 +104,24 @@ namespace PurrNet.Steam
             return _client?.GetRoundTripTime() ?? -1;
         }
 
+        public SteamSendStatistics GetSendStatistics(Connection conn, bool asServer)
+        {
+            return asServer
+                ? _server?.GetSendStatistics(conn.connectionId) ?? default
+                : _client?.sendStatistics ?? default;
+        }
+
         public int GetMTU(Connection target, Channel channel, bool asServer)
         {
             return channel switch
             {
                 Channel.Unreliable => 1024,
-                Channel.UnreliableSequenced or Channel.ReliableUnordered or Channel.ReliableOrdered => 8192 * 2,
+                Channel.UnreliableSequenced or Channel.ReliableUnordered or Channel.ReliableOrdered => SteamSendSettings.ReliableMessageSizeBytes,
                 _ => throw new ArgumentOutOfRangeException(nameof(channel), channel, null)
             };
         }
 
-#if STEAMWORKS_NET_PACKAGE && !DISABLESTEAMWORKS
+#if (STEAMWORKS_NET_PACKAGE || PURRNET_FACEPUNCH) && !DISABLESTEAMWORKS
         public override bool isSupported => true;
 #else
         public override bool isSupported => false;
@@ -91,7 +135,7 @@ namespace PurrNet.Steam
 
         private PurrConnectionState _listenerState = PurrConnectionState.Disconnected;
 
-        public PurrNet.Transports.ConnectionState listenerState
+        public ConnectionState listenerState
         {
             get => _listenerState;
             private set
@@ -106,7 +150,7 @@ namespace PurrNet.Steam
 
         private PurrConnectionState _clientState = PurrConnectionState.Disconnected;
 
-        public PurrNet.Transports.ConnectionState clientState
+        public ConnectionState clientState
         {
             get => _clientState;
             private set
@@ -125,8 +169,13 @@ namespace PurrNet.Steam
         public event OnDataSent onDataSent;
         public event OnConnectionState onConnectionState;
 
+#if PURRNET_FACEPUNCH && !DISABLESTEAMWORKS
+        private FacepunchServer _server;
+        private FacepunchClient _client;
+#else
         private SteamServer _server;
         private SteamClient _client;
+#endif
 
         protected override void StartClientInternal()
         {
@@ -134,25 +183,32 @@ namespace PurrNet.Steam
             Connect(_address, _serverPort);
         }
 
+        [StripInClientOnlyBuild]
         protected override void StartServerInternal()
         {
             SetTelemetryAppId();
             Listen(_serverPort);
         }
 
+        [StripInClientOnlyBuild]
         public void Listen(ushort port)
         {
+            var sendSettings = new SteamSendSettings(_sendRateKiBPerSecond, _sendBufferSizeKiB);
             if (_server != null)
                 StopListening();
 
             listenerState = PurrConnectionState.Connecting;
 
+#if PURRNET_FACEPUNCH && !DISABLESTEAMWORKS
+            _server = new FacepunchServer();
+#else
             _server = new SteamServer();
+#endif
             _connections.Clear();
 
             if (_peerToPeer)
-                _server.ListenP2P(_dedicatedServer);
-            else _server.Listen(port, _dedicatedServer);
+                _server.ListenP2P(_dedicatedServer, sendSettings);
+            else _server.Listen(port, _dedicatedServer, sendSettings);
 
             if (_server.listening)
             {
@@ -166,7 +222,7 @@ namespace PurrNet.Steam
 
             _server.onDataReceived += OnServerData;
             _server.onRemoteConnected += OnRemoteConnected;
-            _server.onRemoteDisconnected += OnRemoteDisconnected;
+            _server.onRemoteDisconnectedWithReason += OnRemoteDisconnected;
         }
 
         private void OnRemoteConnected(int obj)
@@ -175,10 +231,10 @@ namespace PurrNet.Steam
             onConnected?.Invoke(new Connection(obj), true);
         }
 
-        private void OnRemoteDisconnected(int obj)
+        private void OnRemoteDisconnected(int obj, DisconnectReason reason)
         {
             _connections.Remove(new Connection(obj));
-            onDisconnected?.Invoke(new Connection(obj), DisconnectReason.ClientRequest, true);
+            onDisconnected?.Invoke(new Connection(obj), reason, true);
         }
 
         private void OnServerData(int conn, ByteData data)
@@ -199,16 +255,21 @@ namespace PurrNet.Steam
 
         public void Connect(string ip, ushort port)
         {
+            var sendSettings = new SteamSendSettings(_sendRateKiBPerSecond, _sendBufferSizeKiB);
             if (_client != null)
                 Disconnect();
 
+#if PURRNET_FACEPUNCH && !DISABLESTEAMWORKS
+            _client = new FacepunchClient();
+#else
             _client = new SteamClient();
+#endif
             _client.onConnectionState += OnClientStateChanged;
             _client.onDataReceived += OnClientDataReceived;
 
             _connectClientCoroutine = StartCoroutine(_peerToPeer
-                ? _client.ConnectP2P(ip, _dedicatedServer)
-                : _client.Connect(ip, port, _dedicatedServer));
+                ? _client.ConnectP2P(ip, _dedicatedServer, sendSettings)
+                : _client.Connect(ip, port, _dedicatedServer, sendSettings));
         }
 
         private void OnClientDataReceived(ByteData data)
@@ -222,7 +283,7 @@ namespace PurrNet.Steam
                 onConnected?.Invoke(new Connection(0), false);
 
             if (state == PurrConnectionState.Disconnected)
-                onDisconnected?.Invoke(new Connection(0), DisconnectReason.ClientRequest, false);
+                onDisconnected?.Invoke(new Connection(0), _client?.disconnectReason ?? DisconnectReason.ClientRequest, false);
 
             clientState = state;
         }
@@ -263,8 +324,8 @@ namespace PurrNet.Steam
             if (!target.isValid)
                 return;
 
-            _server.SendToConnection(target.connectionId, data, method);
-            RaiseDataSent(target, data, true);
+            if (_server.TrySendToConnection(target.connectionId, data, method))
+                RaiseDataSent(target, data, true);
         }
 
         public void SendToServer(ByteData data, Channel method = Channel.ReliableOrdered)
@@ -272,8 +333,8 @@ namespace PurrNet.Steam
             if (_client == null)
                 return;
 
-            _client.Send(data, method);
-            RaiseDataSent(default, data, false);
+            if (_client.TrySend(data, method))
+                RaiseDataSent(default, data, false);
         }
 
         public void CloseConnection(Connection conn)
@@ -315,10 +376,49 @@ namespace PurrNet.Steam
             _client.SendMessages();
             return true;
         }
-        
+
         public ulong GetSteamID(Connection conn)
         {
             return _server?.GetSteamID(conn.connectionId) ?? 0;
+        }
+
+        // Peer-to-peer peers are addressed by SteamID; the socket mode has no route other peers could use.
+        public bool supportsPeerHostMigration => _peerToPeer;
+
+        public bool TryGetPeerMigrationEndpoint(Connection connection, out PeerMigrationEndpoint endpoint)
+        {
+            var steamId = _peerToPeer ? GetSteamID(connection) : 0;
+            if (steamId == 0)
+            {
+                endpoint = default;
+                return false;
+            }
+
+            endpoint = new PeerMigrationEndpoint(steamId.ToString());
+            return true;
+        }
+
+        public bool TryPreparePeerMigrationEndpoint(PeerMigrationEndpoint endpoint, bool isPromotion, out string failure)
+        {
+            failure = null;
+            if (!_peerToPeer)
+            {
+                failure = "SteamTransport host migration needs peer-to-peer mode.";
+                return false;
+            }
+
+            // A promoted peer listens on its own SteamID.
+            if (isPromotion)
+                return true;
+
+            if (!endpoint.isValid || !ulong.TryParse(endpoint.address, out _))
+            {
+                failure = $"'{endpoint.address}' is not a SteamID.";
+                return false;
+            }
+
+            _address = endpoint.address;
+            return true;
         }
 
 #if STEAMWORKS_NET_PACKAGE && !DISABLESTEAMWORKS
@@ -328,6 +428,20 @@ namespace PurrNet.Steam
             {
                 var appId = Steamworks.SteamUtils.GetAppID();
                 PurrInternalTelemetry.TransportMetadata["steam_app_id"] = appId.m_AppId.ToString();
+            }
+            catch
+            {
+                // Steamworks may not be initialized
+            }
+        }
+#elif PURRNET_FACEPUNCH && !DISABLESTEAMWORKS
+        void SetTelemetryAppId()
+        {
+            try
+            {
+                var appId = Steamworks.SteamClient.AppId.Value;
+                if (appId != 0)
+                    PurrInternalTelemetry.TransportMetadata["steam_app_id"] = appId.ToString();
             }
             catch
             {

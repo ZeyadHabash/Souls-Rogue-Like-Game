@@ -13,6 +13,7 @@ using Unity.Profiling;
 
 namespace PurrNet.Modules
 {
+    [PackerDependencies]
     public class RPCModule : INetworkModule, IBatch, IFlushBatchedRPCs, IFlushImmediateRPCs, IPromoteToServerModule, ITransferToNewServer
     {
         public delegate void RPCPreProcessDelegate(RPCSignature signature, ref BitPacker packer);
@@ -83,6 +84,7 @@ namespace PurrNet.Modules
             _unionBatch.Clear();
             _immediateBatch.Clear();
             _immediateContentFlushed = false;
+            RouteHostClientBatchesLocally();
         }
 
         public void PostPromoteToServerModule() { }
@@ -111,8 +113,34 @@ namespace PurrNet.Modules
                 sendAsImmediate: true);
             _immediateBatch.onImmediateAutoFlush = MarkImmediateContentPending;
 
+            if (asServer)
+                RouteHostClientBatchesLocally();
+
             _playersManager.RegisterImmediateType<ImmediateRPCBatchPacket>();
             _playersManager.Subscribe<ImmediateRPCBatchPacket>(OnImmediateBatchReceived);
+        }
+
+        private void RouteHostClientBatchesLocally()
+        {
+            _unionBatch.isLocalClient = IsHostClient;
+            _unionBatch.deliverLocally = DeliverToHostClient;
+            _immediateBatch.isLocalClient = IsHostClient;
+            _immediateBatch.deliverLocally = DeliverToHostClient;
+        }
+
+        private bool IsHostClient(PlayerID player) => _manager.isHost && _manager.localPlayer == player;
+
+        // Server side of a host: the host's client shares the server's identities, so its RPCs are
+        // handed over at flush time, in the order they were queued, like a remote client's stream.
+        // Through the transport they would land after anything the server despawned meanwhile.
+        private void DeliverToHostClient(Size count, BitData payload, bool immediate)
+        {
+            if (!_manager.TryGetRpcModule(false, out var hostClient) || hostClient == this)
+                return;
+
+            if (immediate)
+                hostClient.OnImmediateBatchReceived(PlayerID.Server, new ImmediateRPCBatchPacket { count = count, data = payload }, false);
+            else hostClient._unionBatch.ProcessReceivedBatch(PlayerID.Server, count, payload, false);
         }
 
         private bool _receivingImmediateLane;
@@ -152,6 +180,9 @@ namespace PurrNet.Modules
 
         private void OnObserverAdded(PlayerID player, SceneID scene, NetworkID id)
         {
+            if (_bufferedRpcsDatas.Count == 0 && _bufferedChildRpcsDatas.Count == 0)
+                return;
+
             if (!_hierarchyModule.TryGetIdentity(scene, id, out var identity))
                 return;
 
@@ -162,61 +193,54 @@ namespace PurrNet.Modules
         // Clean up buffered RPCs when an identity is removed
         private void OnIdentityRemoved(NetworkIdentity identity)
         {
-            for (int i = 0; i < _bufferedRpcsDatas.Count; i++)
-            {
-                var data = _bufferedRpcsDatas[i];
+            if (!identity.id.HasValue)
+                return;
 
-                if (data.rpcid.sceneId != identity.sceneId) continue;
-                if (data.rpcid.networkId != identity.id) continue;
-
-                data.stream.Dispose();
-
-                _bufferedRpcsKeys.Remove(data.rpcid);
-                _bufferedRpcsDatas.RemoveAt(i--);
-            }
-
-            for (int i = 0; i < _bufferedChildRpcsDatas.Count; i++)
-            {
-                var data = _bufferedChildRpcsDatas[i];
-
-                if (data.rpcid.sceneId != identity.sceneId) continue;
-                if (data.rpcid.networkId != identity.id) continue;
-
-                data.stream.Dispose();
-
-                _bufferedChildRpcsKeys.Remove(data.rpcid);
-                _bufferedChildRpcsDatas.RemoveAt(i--);
-            }
+            var key = (identity.sceneId, identity.id.Value);
+            ClearBufferedRPCs(_bufferedRpcsKeys, _bufferedRpcsDatas, key);
+            ClearBufferedRPCs(_bufferedChildRpcsKeys, _bufferedChildRpcsDatas, key);
         }
 
         // Clean up buffered RPCs when a scene is unloaded
         private void OnSceneUnloaded(SceneID scene, bool asServer)
         {
-            for (int i = 0; i < _bufferedRpcsDatas.Count; i++)
+            ClearBufferedRPCs(_bufferedRpcsKeys, _bufferedRpcsDatas, scene);
+            ClearBufferedRPCs(_bufferedChildRpcsKeys, _bufferedChildRpcsDatas, scene);
+        }
+
+        private static void ClearBufferedRPCs<T>(
+            Dictionary<RPC_ID, RPC_DATA_BASE<T>> keys,
+            Dictionary<(SceneID scene, NetworkID id), List<RPC_DATA_BASE<T>>> datas,
+            (SceneID scene, NetworkID id) identity)
+        {
+            if (!datas.Remove(identity, out var bucket))
+                return;
+
+            for (int i = 0; i < bucket.Count; i++)
             {
-                var data = _bufferedRpcsDatas[i];
-
-                if (data.rpcid.sceneId != scene) continue;
-
-                var key = data.rpcid;
+                var data = bucket[i];
                 data.stream.Dispose();
+                keys.Remove(data.rpcid);
+            }
+        }
 
-                _bufferedRpcsKeys.Remove(key);
-                _bufferedRpcsDatas.RemoveAt(i--);
+        private static void ClearBufferedRPCs<T>(
+            Dictionary<RPC_ID, RPC_DATA_BASE<T>> keys,
+            Dictionary<(SceneID scene, NetworkID id), List<RPC_DATA_BASE<T>>> datas,
+            SceneID scene)
+        {
+            var identities = ListPool<(SceneID scene, NetworkID id)>.Instantiate();
+
+            foreach (var identity in datas.Keys)
+            {
+                if (identity.scene == scene)
+                    identities.Add(identity);
             }
 
-            for (int i = 0; i < _bufferedChildRpcsDatas.Count; i++)
-            {
-                var data = _bufferedChildRpcsDatas[i];
+            for (int i = 0; i < identities.Count; i++)
+                ClearBufferedRPCs(keys, datas, identities[i]);
 
-                if (data.rpcid.sceneId != scene) continue;
-
-                var key = data.rpcid;
-                data.stream.Dispose();
-
-                _bufferedChildRpcsKeys.Remove(key);
-                _bufferedChildRpcsDatas.RemoveAt(i--);
-            }
+            ListPool<(SceneID scene, NetworkID id)>.Destroy(identities);
         }
 
         private void OnPlayerJoined(PlayerID player, bool isReconnect, bool asServer)
@@ -271,6 +295,9 @@ namespace PurrNet.Modules
                 PurrLogger.LogError("Failed to get RPC module while sending static RPC.", nm);
                 return;
             }
+
+            if (nm.isServer)
+                nm.BeforeServerRpc();
 
             var rules = nm.networkRules;
             bool shouldIgnore = rules && rules.ShouldIgnoreRequireServer();
@@ -579,15 +606,13 @@ namespace PurrNet.Modules
 
         private void SendAnyChildRPCs(PlayerID player, NetworkIdentity identity)
         {
-            for (int i = 0; i < _bufferedChildRpcsDatas.Count; i++)
+            if (!identity.id.HasValue ||
+                !_bufferedChildRpcsDatas.TryGetValue((identity.sceneId, identity.id.Value), out var bucket))
+                return;
+
+            for (int i = 0; i < bucket.Count; i++)
             {
-                var data = _bufferedChildRpcsDatas[i];
-
-                if (data.rpcid.sceneId != identity.sceneId)
-                    continue;
-
-                if (data.rpcid.networkId != identity.id)
-                    continue;
+                var data = bucket[i];
 
                 if (data.sig.excludeOwner && _ownership.TryGetOwner(identity, out var owner) && owner == player)
                     continue;
@@ -623,15 +648,13 @@ namespace PurrNet.Modules
 
         private void SendAnyInstanceRPCs(PlayerID player, NetworkIdentity identity)
         {
-            for (int i = 0; i < _bufferedRpcsDatas.Count; i++)
+            if (!identity.id.HasValue ||
+                !_bufferedRpcsDatas.TryGetValue((identity.sceneId, identity.id.Value), out var bucket))
+                return;
+
+            for (int i = 0; i < bucket.Count; i++)
             {
-                var data = _bufferedRpcsDatas[i];
-
-                if (data.rpcid.sceneId != identity.sceneId)
-                    continue;
-
-                if (data.rpcid.networkId != identity.id)
-                    continue;
+                var data = bucket[i];
 
                 if (data.sig.excludeOwner && _ownership.TryGetOwner(identity, out var owner) && owner == player)
                     continue;
@@ -698,9 +721,9 @@ namespace PurrNet.Modules
         readonly Dictionary<RPC_ID, RPC_DATA_BASE<StaticRPCHeader>> _bufferedStaticRpcsKeys = new ();
         readonly Dictionary<RPC_ID, RPC_DATA_BASE<NetworkModuleRPCHeader>> _bufferedChildRpcsKeys = new ();
 
-        readonly List<RPC_DATA_BASE<NetworkIdentityRPCHeader>> _bufferedRpcsDatas = new ();
+        readonly Dictionary<(SceneID scene, NetworkID id), List<RPC_DATA_BASE<NetworkIdentityRPCHeader>>> _bufferedRpcsDatas = new ();
         readonly List<RPC_DATA_BASE<StaticRPCHeader>> _bufferedStaticRpcsDatas = new ();
-        readonly List<RPC_DATA_BASE<NetworkModuleRPCHeader>> _bufferedChildRpcsDatas = new ();
+        readonly Dictionary<(SceneID scene, NetworkID id), List<RPC_DATA_BASE<NetworkModuleRPCHeader>>> _bufferedChildRpcsDatas = new ();
 
         static readonly ProfilerMarker _bufferRPCMarker = new ProfilerMarker($"RPCModule.AppendToBufferedRPCs");
 
@@ -720,6 +743,10 @@ namespace PurrNet.Modules
 
         private void AppendToBufferedRPCs(StaticRPCPacket packet, RPCSignature signature)
         {
+            // Spawns deferred to the tick's batch replay buffered RPCs when sent; send them first.
+            if (_manager && _manager.isServer)
+                _manager.BeforeServerRpc();
+
             if (!signature.bufferLast) return;
             _bufferRPCMarker.Begin();
 
@@ -754,6 +781,10 @@ namespace PurrNet.Modules
 
         public void AppendToBufferedRPCs(ChildRPCPacket packet, RPCSignature signature)
         {
+            // Spawns deferred to the tick's batch replay buffered RPCs when sent; send them first.
+            if (_manager && _manager.isServer)
+                _manager.BeforeServerRpc();
+
             if (!signature.bufferLast) return;
             _bufferRPCMarker.Begin();
 
@@ -764,7 +795,7 @@ namespace PurrNet.Modules
                 {
                     var target = targets[i];
                     AppendToBufferedRPCs(_bufferedChildRpcsKeys,
-                        _bufferedChildRpcsDatas,
+                        GetBufferedRPCs(_bufferedChildRpcsDatas, packet.header.sceneId, packet.header.networkId),
                         packet.header,
                         new RPC_ID(packet, target),
                         packet.data,
@@ -776,7 +807,7 @@ namespace PurrNet.Modules
                 var target = signature.type == RPCType.TargetRPC && signature.targetPlayer.HasValue
                     ? signature.targetPlayer.Value : default;
                 AppendToBufferedRPCs(_bufferedChildRpcsKeys,
-                    _bufferedChildRpcsDatas,
+                    GetBufferedRPCs(_bufferedChildRpcsDatas, packet.header.sceneId, packet.header.networkId),
                     packet.header,
                     new RPC_ID(packet, target),
                     packet.data,
@@ -788,6 +819,10 @@ namespace PurrNet.Modules
 
         public void AppendToBufferedRPCs(RPCPacket packet, RPCSignature signature)
         {
+            // Spawns deferred to the tick's batch replay buffered RPCs when sent; send them first.
+            if (_manager && _manager.isServer)
+                _manager.BeforeServerRpc();
+
             if (!signature.bufferLast) return;
             _bufferRPCMarker.Begin();
 
@@ -798,7 +833,7 @@ namespace PurrNet.Modules
                 {
                     var target = targets[i];
                     AppendToBufferedRPCs(_bufferedRpcsKeys,
-                        _bufferedRpcsDatas,
+                        GetBufferedRPCs(_bufferedRpcsDatas, packet.header.sceneId, packet.header.networkId),
                         packet.header,
                         new RPC_ID(packet, target),
                         packet.data,
@@ -810,7 +845,7 @@ namespace PurrNet.Modules
                 var target = signature.type == RPCType.TargetRPC && signature.targetPlayer.HasValue
                     ? signature.targetPlayer.Value : default;
                 AppendToBufferedRPCs(_bufferedRpcsKeys,
-                    _bufferedRpcsDatas,
+                    GetBufferedRPCs(_bufferedRpcsDatas, packet.header.sceneId, packet.header.networkId),
                     packet.header,
                     new RPC_ID(packet, target),
                     packet.data,
@@ -818,6 +853,16 @@ namespace PurrNet.Modules
             }
 
             _bufferRPCMarker.End();
+        }
+
+        private static List<RPC_DATA_BASE<T>> GetBufferedRPCs<T>(
+            Dictionary<(SceneID scene, NetworkID id), List<RPC_DATA_BASE<T>>> datas,
+            SceneID scene,
+            NetworkID id)
+        {
+            if (!datas.TryGetValue((scene, id), out var bucket))
+                datas.Add((scene, id), bucket = new List<RPC_DATA_BASE<T>>());
+            return bucket;
         }
 
         private static void AppendToBufferedRPCs<T>(
@@ -925,6 +970,9 @@ namespace PurrNet.Modules
 
         void ReceiveStaticRPC(PlayerID player, StaticRPCPacket data, bool asServer)
         {
+            if (asServer)
+                data.header.senderId = player; // prevent client forged senderId
+
             if (!Hasher.TryGetType(data.header.typeHash, out var type))
             {
                 Hasher.PrintHashError(data.header.typeHash);
@@ -935,7 +983,7 @@ namespace PurrNet.Modules
             var info = new RPCInfo
             {
                 manager = _manager,
-                sender = data.header.senderId,
+                sender = asServer ? player : data.header.senderId,
                 asServer = asServer,
                 receivedImmediate = _receivingImmediateLane
             };
@@ -943,6 +991,7 @@ namespace PurrNet.Modules
             if (rpcHandlerPtr != null)
             {
                 using (data.data.AutoScope())
+                using (BeginPostProcessScope())
                 {
                     try
                     {
@@ -966,10 +1015,13 @@ namespace PurrNet.Modules
 
         void ReceiveChildRPC(PlayerID player, ChildRPCPacket packet, bool asServer)
         {
+            if (asServer)
+                packet.header.senderId = player; // prevent client forged senderId
+
             var info = new RPCInfo
             {
                 manager = _manager,
-                sender = packet.header.senderId,
+                sender = asServer ? player : packet.header.senderId,
                 asServer = asServer,
                 receivedImmediate = _receivingImmediateLane
             };
@@ -982,11 +1034,13 @@ namespace PurrNet.Modules
                 if (!identity.TryGetModule(packet.header.childId, out var networkClass))
                 {
                     PurrLogger.LogError(
-                        $"Can't find child with id {packet.header.childId} (rpcId={packet.header.rpcId}) in identity {identity.GetType().Name}.", identity);
+                        $"Dropped RPC (rpcId={packet.header.rpcId}) sent by {info.sender}. " +
+                        identity.DescribeMissingModule(packet.header.childId, asServer), identity);
                 }
                 else
                 {
                     using (packet.data.AutoScope())
+                    using (BeginPostProcessScope())
                     {
                         try
                         {
@@ -1042,11 +1096,12 @@ namespace PurrNet.Modules
                 var player = all[i];
                 bool isLocalPlayer = player == nm.localPlayer;
 
-                if (signature.runLocally && isLocalPlayer)
+                if (isLocalPlayer && (signature.runLocally || signature.excludeSender))
+                {
+                    if (nm.isServer && nm.keepsHostView)
+                        players.Add(PlayerID.hostView);
                     continue;
-
-                if (signature.excludeSender && isLocalPlayer)
-                    continue;
+                }
 
                 players.Add(player);
             }
@@ -1089,10 +1144,13 @@ namespace PurrNet.Modules
 
         void ReceiveRPC(PlayerID player, RPCPacket packet, bool asServer)
         {
+            if (asServer)
+                packet.header.senderId = player; // prevent client forged senderId
+
             var info = new RPCInfo
             {
                 manager = _manager,
-                sender = packet.header.senderId,
+                sender = asServer ? player : packet.header.senderId,
                 asServer = asServer,
                 receivedImmediate = _receivingImmediateLane
             };
@@ -1105,6 +1163,7 @@ namespace PurrNet.Modules
                 }
 
                 using (packet.data.AutoScope())
+                using (BeginPostProcessScope())
                 {
                     try
                     {
@@ -1167,13 +1226,13 @@ namespace PurrNet.Modules
             if (hasCustomPostProcessor || hasCompression)
             {
                 // We copy and leave the original data intact, so that the user can modify it freely.
-                var dataCopy = BitPackerPool.Get();
+                var dataCopy = RentPostProcessPacker();
                 dataCopy.WriteBitDataWithoutConsumingIt(data);
                 data = new BitData(dataCopy);
 
                 if (hasCompression)
                 {
-                    var newPacker = BitPackerPool.Get();
+                    var newPacker = RentPostProcessPacker();
                     newPacker.UnpickleFrom(dataCopy);
                     newPacker.ResetPositionAndMode(true);
                     data = new BitData(newPacker);
@@ -1181,6 +1240,50 @@ namespace PurrNet.Modules
 
                 if (hasCustomPostProcessor)
                     onPostProcessRpc.Invoke(info, ref data);
+            }
+        }
+
+        [ThreadStatic] private static List<BitPacker> _postProcessPackers;
+        [ThreadStatic] private static int _postProcessScopeDepth;
+
+        // The packet owns its original stream. Post-processing owns only its rentals,
+        // which must survive argument decoding and the callback, including nested RPCs.
+        internal static PostProcessScope BeginPostProcessScope()
+            => new PostProcessScope(_postProcessPackers?.Count ?? 0);
+
+        private static BitPacker RentPostProcessPacker()
+        {
+            var packer = BitPackerPool.Get();
+            if (_postProcessScopeDepth > 0)
+                (_postProcessPackers ??= new List<BitPacker>(4)).Add(packer);
+            return packer;
+        }
+
+        internal readonly struct PostProcessScope : IDisposable
+        {
+            private readonly int _first;
+            private readonly bool _active;
+
+            internal PostProcessScope(int first)
+            {
+                _first = first;
+                _active = true;
+                _postProcessScopeDepth++;
+            }
+
+            public void Dispose()
+            {
+                if (!_active) return;
+                if (_postProcessPackers != null)
+                {
+                    for (int i = _postProcessPackers.Count - 1; i >= _first; i--)
+                    {
+                        var packer = _postProcessPackers[i];
+                        _postProcessPackers.RemoveAt(i);
+                        packer.Dispose();
+                    }
+                }
+                _postProcessScopeDepth--;
             }
         }
 
@@ -1291,6 +1394,9 @@ namespace PurrNet.Modules
         {
             BatchNetworkMessages();
         }
+
+        internal bool hasPendingBatchedRPCs =>
+            (_unionBatch != null && _unionBatch.hasPending) || (_immediateBatch != null && _immediateBatch.hasPending);
 
         /// <summary>
         /// Signals that immediate content was handed to the transport outside the

@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 02f99778dcdc4c36b39339e96ecdbe8c
+MonoImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 297320
+  packageName: 'PurrNet: Multiplayer Networking'
+  packageVersion: v1.26.1
+  assetPath: Assets/ThirdParty/PurrNet/Editor/Alchemy/PurrNetAlchemyDrawers.cs
+  uploadId: 1070770

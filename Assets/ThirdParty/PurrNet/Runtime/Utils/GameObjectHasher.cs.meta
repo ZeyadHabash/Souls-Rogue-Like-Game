@@ -4,6 +4,6 @@ AssetOrigin:
   serializedVersion: 1
   productId: 297320
   packageName: 'PurrNet: Multiplayer Networking'
-  packageVersion: v1.23.0
-  assetPath: Assets/PurrNet/Runtime/Utils/GameObjectHasher.cs
-  uploadId: 994588
+  packageVersion: v1.26.1
+  assetPath: Assets/ThirdParty/PurrNet/Runtime/Utils/GameObjectHasher.cs
+  uploadId: 1070770

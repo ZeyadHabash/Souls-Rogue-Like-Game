@@ -129,17 +129,13 @@ namespace PurrNet.UTP
             yield return null;
 #if UTP_NET_PACKAGE && !DISABLEUTPWORKS
 
+            NetworkSettings settings = CreateSettings();
             if (relayData.HasValue)
             {
                 RelayServerData relayDataValue = relayData.Value;
-                NetworkSettings settings = new NetworkSettings();
                 settings.WithRelayParameters(ref relayDataValue);
-                _driver = NetworkDriver.Create(settings);
             }
-            else
-            {
-                _driver = NetworkDriver.Create();
-            }
+            _driver = NetworkDriver.Create(settings);
 
             _reliablePipeline = _driver.CreatePipeline(typeof(ReliableSequencedPipelineStage));
             _unreliablePipeline = NetworkPipeline.Null;
@@ -187,7 +183,7 @@ namespace PurrNet.UTP
             }
 
             RelayServerData relayDataValue = relayData.Value;
-            NetworkSettings settings = new NetworkSettings();
+            NetworkSettings settings = CreateSettings();
             settings.WithRelayParameters(ref relayDataValue);
             _driver = NetworkDriver.Create(settings);
 
@@ -266,9 +262,12 @@ namespace PurrNet.UTP
                 return;
             }
 
+            bool reliable = channel is Channel.ReliableOrdered or Channel.ReliableUnordered;
+            bool ordered = channel is Channel.ReliableOrdered or Channel.UnreliableSequenced;
+
             // If there are pending fragments queued and this is an ordered channel, enqueue this packet
             // to preserve ordering instead of sending it immediately
-            if (_pendingFragmentSends.Count > 0 && (channel == Channel.ReliableOrdered || channel == Channel.UnreliableSequenced))
+            if ((ordered && _pendingFragmentSends.Count > 0) || (reliable && !SendSinglePacketWithValidation(data, channel)))
             {
                 byte[] packet = new byte[data.length];
                 Buffer.BlockCopy(data.data, data.offset, packet, 0, data.length);
@@ -276,7 +275,8 @@ namespace PurrNet.UTP
                 return;
             }
 
-            SendSinglePacket(data, channel);
+            if (!reliable)
+                SendSinglePacket(data, channel);
 #endif
         }
 
@@ -395,8 +395,7 @@ namespace PurrNet.UTP
                             writer.WriteBytes(span);
                         }
                     }
-                    _driver.EndSend(writer);
-                    return true;
+                    return _driver.EndSend(writer) >= 0;
                 }
                 else
                 {
@@ -884,6 +883,13 @@ namespace PurrNet.UTP
                 Array.Resize(ref _buffer, packetLength);
         }
 
+        private static NetworkSettings CreateSettings()
+        {
+            NetworkSettings settings = new NetworkSettings();
+            settings.WithNetworkConfigParameters(connectTimeoutMS: 500, maxConnectAttempts: 10);
+            return settings;
+        }
+
         private void PostConnect()
         {
             if (!_connection.IsCreated)
@@ -931,7 +937,10 @@ namespace PurrNet.UTP
             Disconnect();
 
             if (_driver.IsCreated)
+            {
+                _driver.ScheduleUpdate().Complete();
                 _driver.Dispose();
+            }
 #endif
         }
     }

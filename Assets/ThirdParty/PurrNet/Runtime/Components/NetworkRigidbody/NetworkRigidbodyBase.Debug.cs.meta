@@ -1,0 +1,9 @@
+fileFormatVersion: 2
+guid: d06adb7c301280b408058fea133b7abc
+AssetOrigin:
+  serializedVersion: 1
+  productId: 297320
+  packageName: 'PurrNet: Multiplayer Networking'
+  packageVersion: v1.26.1
+  assetPath: Assets/ThirdParty/PurrNet/Runtime/Components/NetworkRigidbody/NetworkRigidbodyBase.Debug.cs
+  uploadId: 1070770

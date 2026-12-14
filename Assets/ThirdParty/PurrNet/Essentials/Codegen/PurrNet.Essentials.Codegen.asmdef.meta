@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: affacee0e2df4214f961280c53c0e384
+AssemblyDefinitionImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 297320
+  packageName: 'PurrNet: Multiplayer Networking'
+  packageVersion: v1.26.1
+  assetPath: Assets/ThirdParty/PurrNet/Essentials/Codegen/PurrNet.Essentials.Codegen.asmdef
+  uploadId: 1070770

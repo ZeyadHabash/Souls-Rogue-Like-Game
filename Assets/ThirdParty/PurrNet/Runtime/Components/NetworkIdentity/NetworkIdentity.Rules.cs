@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using JetBrains.Annotations;
 using PurrNet.Collections;
 using PurrNet.Logging;
@@ -130,6 +131,12 @@ namespace PurrNet
         /// </summary>
         public void SetVisibilityRules(NetworkVisibilityRuleSet rules)
         {
+            if (rules && !rules.isInitialized && networkManager)
+            {
+                rules = Instantiate(rules);
+                rules.Setup(networkManager);
+            }
+
             _visitiblityRules = rules;
         }
 
@@ -244,7 +251,7 @@ namespace PurrNet
 
         internal bool TryAddObserver(PlayerID player)
         {
-            if (_observers.Contains(player) || _pendingObservers?.Contains(player) == true)
+            if (_observerSet.Contains(player) || _pendingObservers?.Contains(player) == true)
                 return false;
 
             if (_observers.Count == 0 && networkManager)
@@ -255,19 +262,52 @@ namespace PurrNet
             }
 
             _observers.Add(player);
+            _observerSet.Add(player);
+            observersVersion++;
             return true;
         }
 
         internal bool TryRemoveObserver(PlayerID player)
         {
-            return _observers.Remove(player) || TryRemovePendingObserver(player);
+            if (_observerSet.Remove(player))
+            {
+                _observers.Remove(player);
+                observersVersion++;
+                return true;
+            }
+
+            return TryRemovePendingObserver(player);
+        }
+
+        /// <summary>
+        /// Marks a player that still has this GameObject through a sibling identity after this one
+        /// stopped observing them, so the removal isn't reported a second time when the object goes.
+        /// </summary>
+        internal void SetMutedObserver(PlayerID player, bool muted)
+        {
+            if (!muted)
+            {
+                _mutedObservers?.Remove(player);
+                return;
+            }
+
+            _mutedObservers ??= new List<PlayerID>();
+            if (!_mutedObservers.Contains(player))
+                _mutedObservers.Add(player);
+        }
+
+        internal bool TryRemoveMutedObserver(PlayerID player)
+        {
+            return _mutedObservers != null && _mutedObservers.Remove(player);
         }
 
         internal bool TryMoveObserverToPending(PlayerID player)
         {
-            if (!_observers.Remove(player))
+            if (!_observerSet.Remove(player))
                 return false;
 
+            _observers.Remove(player);
+            observersVersion++;
             _pendingObservers ??= ListPool<PlayerID>.Instantiate();
             _pendingObservers.Add(player);
             return true;
@@ -279,8 +319,11 @@ namespace PurrNet
                 return false;
 
             ReleasePendingObserversIfEmpty();
-            if (!_observers.Contains(player))
+            if (_observerSet.Add(player))
+            {
                 _observers.Add(player);
+                observersVersion++;
+            }
             return true;
         }
 

@@ -27,7 +27,7 @@ namespace PurrNet
         [SerializeField, PurrLock, Min(1)] private int _maxBufferSize = 3;
 
         private DisposableList<Transform> _bones = DisposableList<Transform>.Create(512);
-        private BoneInfo[] _bonesInfo;
+        [System.NonSerialized] private BoneInfo[] _bonesInfo;
 
         /// <summary>
         /// Extra bones to sync on top of the ones gathered from SkinnedMeshRenderers.
@@ -278,12 +278,9 @@ namespace PurrNet
             if (asServer)
             {
                 bool checkOwner = _ownerAuth && _cachedConnectedOwner;
-                var localPlayerCached = localPlayer;
                 for (var i = 0; i < observers.Count; i++)
                 {
-                    var observer = observers[i];
-
-                    if ((checkOwner && observer == owner) || observer == localPlayerCached)
+                    if (!TryGetSendTarget(observers[i], checkOwner, out var observer))
                         continue;
 
                     int mtu = networkManager.GetMTU(observer, Channel.Unreliable, true) -

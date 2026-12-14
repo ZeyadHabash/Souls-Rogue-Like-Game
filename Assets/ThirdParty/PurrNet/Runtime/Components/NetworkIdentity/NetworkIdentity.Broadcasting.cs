@@ -150,7 +150,7 @@ namespace PurrNet
                     "RpcRequestResponseModule module is missing."));
             }
 
-            return module.GetNextId<T>(target, timeout, out request);
+            return module.GetNextId<T>(rpcType == RPCType.ServerRPC ? PlayerID.Server : target, timeout, out request);
         }
 
         [UsedByIL]
@@ -178,7 +178,7 @@ namespace PurrNet
                     "RpcRequestResponseModule module is missing."));
             }
 
-            return module.GetNextIdUniTask(target, timeout, out request);
+            return module.GetNextIdUniTask(rpcType == RPCType.ServerRPC ? PlayerID.Server : target, timeout, out request);
         }
 
         [UsedByIL]
@@ -211,7 +211,7 @@ namespace PurrNet
                     "RpcRequestResponseModule module is missing."));
             }
 
-            return module.GetNextIdUniTask<T>(target, timeout, out request);
+            return module.GetNextIdUniTask<T>(rpcType == RPCType.ServerRPC ? PlayerID.Server : target, timeout, out request);
         }
 
         /// <summary>
@@ -243,7 +243,7 @@ namespace PurrNet
                     "RpcRequestResponseModule module is missing."));
             }
 
-            return module.GetNextId(target, timeout, out request);
+            return module.GetNextId(rpcType == RPCType.ServerRPC ? PlayerID.Server : target, timeout, out request);
         }
 
 #if UNITY_EDITOR || PURR_RUNTIME_PROFILING
@@ -269,14 +269,13 @@ namespace PurrNet
                 var player = observers[i];
                 bool isLocalPlayer = player == cachedLocalPlayer;
 
-                if (signature.runLocally && isLocalPlayer)
+                if ((isLocalPlayer && (signature.runLocally || signature.excludeSender)) ||
+                    (signature.excludeOwner && player == cachedOwner))
+                {
+                    if (isLocalPlayer && isServer && networkManager.keepsHostView)
+                        players.Add(PlayerID.hostView);
                     continue;
-
-                if (signature.excludeSender && isLocalPlayer)
-                    continue;
-
-                if (signature.excludeOwner && player == cachedOwner)
-                    continue;
+                }
 
                 players.Add(player);
             }
@@ -287,6 +286,8 @@ namespace PurrNet
             bool ownerOnly = false)
         {
             _sendRPCMarker.Begin();
+            if (isServer)
+                networkManager.BeforeServerRpc();
 
             switch (signature.type)
             {
@@ -459,6 +460,8 @@ namespace PurrNet
         public void SendRPCNormal(Type statisticsParent, RPCModule rpcModule, RPCPacket packet, RPCSignature signature)
         {
             _sendRPCMarker.Begin();
+            if (isServer)
+                networkManager.BeforeServerRpc();
 
             switch (signature.type)
             {
@@ -632,6 +635,19 @@ namespace PurrNet
                     PurrLogger.LogError(
                         $"Trying to send RPC `{signature.rpcName}` from '{GetType().Name}' which is not spawned.",
                         this);
+                }
+                module = null;
+                _validatingRPCMarker.End();
+                return false;
+            }
+
+            if (!networkManager)
+            {
+                if (signature is { runLocally: false, channel: Channel.ReliableOrdered or Channel.ReliableUnordered })
+                {
+                    PurrLogger.LogError(
+                        $"Trying to send RPC `{signature.rpcName}` from `{GetType().Name}` whose NetworkManager was destroyed.\n" +
+                        "This object is left over from a previous session; something (e.g. an event subscription) still references it.");
                 }
                 module = null;
                 _validatingRPCMarker.End();

@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: f20aea711eaf4e14a09bd05bfbac5ab7
+AssemblyDefinitionImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 297320
+  packageName: 'PurrNet: Multiplayer Networking'
+  packageVersion: v1.26.1
+  assetPath: Assets/ThirdParty/PurrNet/Addons/Steam/Tests/PurrNet.Steam.Tests.asmdef
+  uploadId: 1070770

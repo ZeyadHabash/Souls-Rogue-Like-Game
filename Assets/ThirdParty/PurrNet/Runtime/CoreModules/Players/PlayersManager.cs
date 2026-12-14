@@ -5,6 +5,7 @@ using PurrNet.Logging;
 using PurrNet.Packing;
 using PurrNet.Pooling;
 using PurrNet.Transports;
+using UnityEngine;
 
 namespace PurrNet.Modules
 {
@@ -67,14 +68,46 @@ namespace PurrNet.Modules
         }
     }
 
+    /// <summary>
+    /// Server -> client: the server kicked this client's player and is about to close the connection. The client
+    /// acks with <see cref="PlayerKickedAck"/> and reports the disconnect that follows with
+    /// <see cref="ClientDisconnectInfo.wasKicked"/>.
+    /// </summary>
+    public struct PlayerKickedPacket : IPackedAuto
+    {
+    }
+
+    /// <summary>
+    /// Client -> server ack of a <see cref="PlayerKickedPacket"/>, so the server can close the connection without
+    /// waiting for the timeout.
+    /// </summary>
+    public struct PlayerKickedAck : IPackedAuto
+    {
+    }
+
     public delegate void OnPlayerJoinedEvent(PlayerID player, bool isReconnect, bool asServer);
 
     public delegate void OnPlayerLeftEvent(PlayerID player, bool asServer);
 
     public delegate void OnPlayerEvent(PlayerID player);
 
-    public class PlayersManager : INetworkModule, IConnectionListener, IConnectionStateListener, IPlayerBroadcaster, IPromoteToServerModule, ITransferToNewServer, IPostTransferToNewServer
+    [PackerDependencies]
+    public class PlayersManager : INetworkModule, IConnectionListener, IConnectionStateListener, IPlayerBroadcaster, IPromoteToServerModule, ITransferToNewServer, IPostTransferToNewServer, IFixedUpdate
     {
+        /// <summary>
+        /// How long the server waits for a kicked client's <see cref="PlayerKickedAck"/> before it closes the
+        /// connection anyway.
+        /// </summary>
+        public const float KICK_ACK_TIMEOUT = 2f;
+
+        private struct PendingKick
+        {
+            public Connection conn;
+            public float sentAt;
+        }
+
+        private readonly List<PendingKick> _pendingKicks = new List<PendingKick>();
+
         private readonly AuthModule _authModule;
         private readonly BroadcastModule _broadcastModule;
         private readonly ITransport _transport;
@@ -93,6 +126,7 @@ namespace PurrNet.Modules
         private readonly HashSet<PlayerID> _allSeenPlayers = new HashSet<PlayerID>();
         private readonly HashSet<int> _promotedStaleConnectionIds = new HashSet<int>();
         private PlayerID? _promotedLocalPlayerId;
+        private bool _isPromotingToServer;
 
         public IReadOnlyList<PlayerID> players => _players;
 
@@ -111,6 +145,9 @@ namespace PurrNet.Modules
 
             if (_playerToConnection.TryGetValue(player, out var p))
                 return _networkManager.rawTransport.GetMTU(p, channel, true);
+
+            if (player == PlayerID.hostView)
+                return ushort.MaxValue;
 
             return 500;
         }
@@ -161,6 +198,12 @@ namespace PurrNet.Modules
             _playerBroadcaster = broadcaster;
         }
 
+        internal event Action onBeforeReliableOrderedSend
+        {
+            add => _playerBroadcaster.onBeforeReliableOrderedSend += value;
+            remove => _playerBroadcaster.onBeforeReliableOrderedSend -= value;
+        }
+
         public void Send<T>(PlayerID player, T data, Channel method = Channel.ReliableOrdered,
             MTUExceededBehaviour? mtuOverride = null)
             => _playerBroadcaster.Send(player, data, method, mtuOverride);
@@ -180,6 +223,18 @@ namespace PurrNet.Modules
         public void SendToServer<T>(T data, Channel method = Channel.ReliableOrdered,
             MTUExceededBehaviour? mtuOverride = null)
             => _playerBroadcaster.SendToServer(data, method, mtuOverride);
+
+        internal bool keepsHostView => _playerBroadcaster != null && _playerBroadcaster.keepsHostView;
+
+        internal void SendToHostView<T>(T data, Channel method = Channel.ReliableOrdered)
+            => _playerBroadcaster.SendToHostView(data, method);
+
+        internal bool TryGetHostViewConnection(out Connection conn)
+        {
+            var local = _networkManager.localPlayer;
+            conn = default;
+            return !local.isServer && TryGetConnection(local, out conn);
+        }
 
         public void SendToAll<T>(T data, Channel method = Channel.ReliableOrdered,
             MTUExceededBehaviour? mtuOverride = null)
@@ -241,6 +296,16 @@ namespace PurrNet.Modules
             return _connectionToPlayerId.TryGetValue(conn, out playerId);
         }
 
+        internal bool TryGetAuthenticatedPlayer(Connection conn, out PlayerID playerId)
+        {
+            if (_asServer && !_isPromotingToServer &&
+                _connectionToPlayerId.TryGetValue(conn, out playerId) && !playerId.isServer)
+                return true;
+
+            playerId = default;
+            return false;
+        }
+
         /// <summary>
         /// Check if a playerId is the local player.
         /// </summary>
@@ -297,19 +362,99 @@ namespace PurrNet.Modules
 
         /// <summary>
         /// Kick a player from the server.
-        /// If the user has a connection, it will be closed.
+        /// The player leaves at once. If the user has a connection, the client is told it was kicked
+        /// (<see cref="ClientDisconnectInfo.wasKicked"/>) and the connection is closed when it acks, or after
+        /// <see cref="KICK_ACK_TIMEOUT"/> seconds.
         /// </summary>
         /// <param name="playerId"></param>
         public void KickPlayer(PlayerID playerId)
         {
             if (_playerToConnection.TryGetValue(playerId, out var conn))
-                _transport.CloseConnection(conn);
+                CloseKickedConnection(conn);
             UnregisterPlayer(playerId);
             SendUserLeftToAllClients(playerId);
         }
 
+        private void CloseKickedConnection(Connection conn)
+        {
+            // Closing at once would drop the packet: the transport stops sending once it starts disconnecting.
+            try
+            {
+                _broadcastModule.Send(conn, new PlayerKickedPacket());
+            }
+            catch (Exception e)
+            {
+                PurrLogger.LogException(e);
+                _transport.CloseConnection(conn);
+                return;
+            }
+
+            for (int i = 0; i < _pendingKicks.Count; i++)
+            {
+                if (_pendingKicks[i].conn == conn)
+                    return;
+            }
+
+            _pendingKicks.Add(new PendingKick
+            {
+                conn = conn,
+                sentAt = Time.unscaledTime
+            });
+        }
+
+        private void OnPlayerKickedAck(Connection conn, PlayerKickedAck _, bool asServer)
+        {
+            if (!asServer)
+                return;
+
+            for (int i = _pendingKicks.Count - 1; i >= 0; i--)
+            {
+                if (_pendingKicks[i].conn != conn)
+                    continue;
+
+                _pendingKicks.RemoveAt(i);
+                _transport.CloseConnection(conn);
+                return;
+            }
+        }
+
+        private void OnPlayerKicked(Connection conn, PlayerKickedPacket _, bool asServer)
+        {
+            if (asServer)
+                return;
+
+            _networkManager.MarkClientKicked();
+
+            try
+            {
+                _broadcastModule.SendToServer(new PlayerKickedAck());
+            }
+            catch (Exception e)
+            {
+                PurrLogger.LogException(e);
+            }
+        }
+
+        public void FixedUpdate()
+        {
+            if (_pendingKicks.Count == 0)
+                return;
+
+            float now = Time.unscaledTime;
+            for (int i = _pendingKicks.Count - 1; i >= 0; i--)
+            {
+                var pending = _pendingKicks[i];
+                if (now - pending.sentAt <= KICK_ACK_TIMEOUT)
+                    continue;
+
+                _pendingKicks.RemoveAt(i);
+                _transport.CloseConnection(pending.conn);
+            }
+        }
+
         public void PromoteToServerModule()
         {
+            _isPromotingToServer = true;
             _promotedLocalPlayerId = localPlayerId;
             Disable(false);
             _asServer = true;
@@ -348,11 +493,16 @@ namespace PurrNet.Modules
                     continue;
                 }
 
-                _networkManager.TriggerConnectionLeft(keys[i], true);
+                try
+                {
+                    _networkManager.TriggerConnectionLeft(keys[i], true);
+                }
+                catch (Exception e) { PurrLogger.LogException(e); }
             }
 
             _connectionToPlayerId.Clear();
             _promotedLocalPlayerId = null;
+            _isPromotingToServer = false;
         }
 
         public void Enable(bool asServer)
@@ -362,9 +512,11 @@ namespace PurrNet.Modules
             if (asServer)
             {
                 _authModule.onConnection += OnClientAuthed;
+                _broadcastModule.Subscribe<PlayerKickedAck>(OnPlayerKickedAck);
             }
             else
             {
+                _broadcastModule.Subscribe<PlayerKickedPacket>(OnPlayerKicked);
                 _broadcastModule.Subscribe<ServerLoginResponse>(OnClientLoginResponse);
                 _broadcastModule.Subscribe<PlayerSnapshotEvent>(OnPlayerSnapshotEvent);
                 _broadcastModule.Subscribe<PlayerJoinedEvent>(OnPlayerJoinedEvent);
@@ -377,9 +529,12 @@ namespace PurrNet.Modules
             if (asServer)
             {
                 _authModule.onConnection -= OnClientAuthed;
+                _broadcastModule.Unsubscribe<PlayerKickedAck>(OnPlayerKickedAck);
+                _pendingKicks.Clear();
             }
             else
             {
+                _broadcastModule.Unsubscribe<PlayerKickedPacket>(OnPlayerKicked);
                 _broadcastModule.Unsubscribe<ServerLoginResponse>(OnClientLoginResponse);
                 _broadcastModule.Unsubscribe<PlayerSnapshotEvent>(OnPlayerSnapshotEvent);
                 _broadcastModule.Unsubscribe<PlayerJoinedEvent>(OnPlayerJoinedEvent);
@@ -398,6 +553,16 @@ namespace PurrNet.Modules
 
         private void OnClientAuthed(Connection conn, AuthenticationResponse data)
         {
+            for (int i = 0; i < _pendingKicks.Count; i++)
+            {
+                if (_pendingKicks[i].conn == conn)
+                    return;
+            }
+
+            if (!_isPromotingToServer && _connectionToPlayerId.TryGetValue(conn, out var registered) &&
+                (data.cookie == null || !_cookieToPlayerId.TryGetValue(data.cookie, out var claimed) || claimed != registered))
+                return;
+
             if (data.cookie == null || !_cookieToPlayerId.TryGetValue(data.cookie, out var playerId))
             {
                 playerId = new PlayerID(++_playerIdCounter, false);
@@ -636,12 +801,16 @@ namespace PurrNet.Modules
 
         public void OnConnected(Connection conn, bool asServer)
         {
+            if (asServer)
+                _promotedStaleConnectionIds.Remove(conn.connectionId);
         }
 
         public void OnConnectionState(ConnectionState state, bool asServer)
         {
             if (!asServer || state != ConnectionState.Disconnected)
                 return;
+
+            _pendingKicks.Clear();
 
             for (var i = _players.Count - 1; i >= 0; i--)
                 UnregisterPlayer(_players[i]);
@@ -650,6 +819,12 @@ namespace PurrNet.Modules
         public void OnDisconnected(Connection conn, bool asServer)
         {
             if (!asServer) return;
+
+            for (int i = _pendingKicks.Count - 1; i >= 0; i--)
+            {
+                if (_pendingKicks[i].conn == conn)
+                    _pendingKicks.RemoveAt(i);
+            }
 
             if (_promotedStaleConnectionIds.Remove(conn.connectionId))
                 return;

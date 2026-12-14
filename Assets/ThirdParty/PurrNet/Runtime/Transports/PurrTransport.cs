@@ -27,7 +27,8 @@ namespace PurrNet.Transports
             SERVER_AUTHENTICATION_FAILED = 4,
             SERVER_PIPE_AUTHENTICATED = 5,
             SERVER_NAT_INTRODUCE = 6,
-            SERVER_WEBRTC_SIGNAL = 7
+            SERVER_WEBRTC_SIGNAL = 7,
+            SERVER_HOST_VIEW = 8
         }
 
         enum HOST_PACKET_TYPE : byte
@@ -35,7 +36,8 @@ namespace PurrNet.Transports
             SEND_KEEPALIVE = 0,
             SEND_ONE = 1,
             KICK_PLAYER = 2,
-            WEBRTC_SIGNAL = 3
+            WEBRTC_SIGNAL = 3,
+            RECORD_ONE = 4
         }
 
         [Serializable, UsedImplicitly]
@@ -45,13 +47,34 @@ namespace PurrNet.Transports
             public string clientSecret;
             public bool nat;
             public bool webRtcP2P;
+            public string build;
+            public string tag;
+            public bool hostView;
         }
+
+        /// <summary>
+        /// Which build of the game this process is, as it tells the relay when it signs in to a room. Tools that read
+        /// relay data (PurrServices) set it; PurrNet only passes it on. Empty tells the relay nothing.
+        /// </summary>
+        public static string relaySignInBuild { get; set; }
+
+        /// <summary>
+        /// A name for this process's relay connections, sent with every sign-in next to
+        /// <see cref="relaySignInBuild"/>, so a tool can tell which connection of a room was this process.
+        /// Empty tells the relay nothing.
+        /// </summary>
+        public static string relaySignInTag { get; set; }
+
+        static string SignInValue(string value) =>
+            string.IsNullOrWhiteSpace(value) ? null : value.Length > 64 ? value.Substring(0, 64) : value;
 
         [Header("Remote Settings")]
         [SerializeField, HideInInspector] private string _masterServer = "https://purrtransport.purrservers.com/";
         [SerializeField, HideInInspector] private string _roomName;
-        [SerializeField, HideInInspector] private string _region = "eu-central";
+        [SerializeField, HideInInspector] private string _region;
         [SerializeField, HideInInspector] private string _host;
+        private string _relayRoomName;
+        [NonSerialized] private string _projectKeyOverride;
 
         [Header("Shared Settings")]
         [Tooltip("The amount of time in seconds before socket is disconnected due to no data being received.")]
@@ -90,6 +113,48 @@ namespace PurrNet.Transports
             get => _roomName;
             set => _roomName = value;
         }
+
+        /// <summary>
+        /// The project key sent to the relay balancer. By default this is the project linked through
+        /// PurrServices (Tools → PurrNet → PurrServices), the same project-wide setting every other
+        /// PurrNet service uses: the Player Builds profile, or the Unity Editor override while it is
+        /// enabled in the editor. Setting this property overrides it for this transport at runtime.
+        /// Empty means the anonymous development relay, which must not be used in production.
+        /// </summary>
+        public string projectKey
+        {
+            get => string.IsNullOrWhiteSpace(_projectKeyOverride) ? PurrServicesProjectLink.projectKey : _projectKeyOverride;
+            set => _projectKeyOverride = value;
+        }
+
+        /// <summary>True when rooms will be opened under a PurrNet project rather than the anonymous relay.</summary>
+        public bool hasProjectKey => !string.IsNullOrWhiteSpace(projectKey);
+
+        /// <summary>The relay-side name of the current room (namespaced when a project key is set).</summary>
+        public string relayRoomName => string.IsNullOrEmpty(_relayRoomName) ? _roomName : _relayRoomName;
+
+        /// <summary>
+        /// The project's relay budget (players and traffic, used and allowed) as the
+        /// balancer last reported it when this transport opened or joined a room.
+        /// Null on the anonymous relay and before the first answer. Also set when
+        /// the balancer refuses a room for being over a cap.
+        /// </summary>
+        public RelayUsage relayUsage { get; private set; }
+
+        private void NoteRelayUsage(RelayUsage usage)
+        {
+            if (usage == null || !usage.isValid) return;
+            relayUsage = usage;
+            var players = usage.players;
+            var traffic = usage.traffic;
+            if (traffic.allowedBytes > 0 && traffic.usedBytes >= traffic.allowedBytes * 0.8)
+                PurrLogger.LogError($"[PurrTransport] Relay traffic for {traffic.month} is at {usage}. Past the allowance, rooms and joins are refused until next month.");
+            else if (players.allowed > 0 && players.used >= players.allowed * 0.8)
+                PurrLogger.LogWarning($"[PurrTransport] Relay players near the project's limit: {usage}.");
+        }
+
+        private static string RelayNameOf(string returned, string requested) =>
+            string.IsNullOrEmpty(returned) ? requested : returned;
 
         /// <summary>Attempt a direct connection when both players enable it. Configure before connecting.</summary>
         public bool attemptDirectConnection
@@ -183,6 +248,7 @@ namespace PurrNet.Transports
         }
 
         private bool _hasPreparedHostMigration;
+        private string _lastListenFailure;
         private RelayServer _preparedHostMigrationServer;
         private HostJoinInfo _preparedHostMigrationJoinInfo;
         private string _preparedHostMigrationRoomName;
@@ -193,6 +259,118 @@ namespace PurrNet.Transports
             _preparedHostMigrationJoinInfo = joinInfo;
             _preparedHostMigrationRoomName = string.IsNullOrWhiteSpace(roomName) ? _roomName : roomName;
             _hasPreparedHostMigration = true;
+        }
+
+        /// <summary>True when a host migration claim is waiting for the next StartServer.</summary>
+        public bool hasPreparedHostMigration => _hasPreparedHostMigration;
+
+        /// <summary>Drops a prepared host migration that will not be used.</summary>
+        public void CancelPreparedHostMigration()
+        {
+            _hasPreparedHostMigration = false;
+        }
+
+        // The secret this peer joined the room with; the relay accepts it as proof of membership for a claim.
+        private string currentRoomSecret =>
+            !string.IsNullOrEmpty(_clientJoinInfo.secret) ? _clientJoinInfo.secret : _hostJoinInfo.secret;
+
+        private int? _migrationGeneration;
+
+        /// <summary>
+        /// The room's host migration generation as last seen when joining or claiming, or null when the relay does
+        /// not report one. <see cref="ClaimHostMigrationAsync"/> passes it on by default, so a claim fails if
+        /// someone else claimed the room in between.
+        /// </summary>
+        public int? migrationGeneration => _migrationGeneration;
+
+        /// <summary>
+        /// True once the relay of this room reported a migration generation, which relays with the host-connected
+        /// claim guard and /migration/authorize do. Older relays still allow a lost-host claim but cannot
+        /// authorize a handoff.
+        /// </summary>
+        public bool relaySupportsHandoffAuthorization => _migrationGeneration.HasValue;
+
+        /// <summary>Formats a player for the relay's promoted player field: the raw numeric id.</summary>
+        public static string RelayPlayerId(PlayerID player) => player.id.value.ToString();
+
+        /// <summary>
+        /// Graceful handoff over the relay, on the current host: authorizes <paramref name="nominatedPlayer"/> to
+        /// claim the room while this host is still connected. Send the returned authorization to that player, who
+        /// passes it to <see cref="ClaimHostMigrationAsync"/>. It works once and expires after about a minute.
+        /// </summary>
+        public async Task<string> AuthorizeHostMigrationAsync(PlayerID nominatedPlayer,
+            CancellationToken cancellationToken = default)
+        {
+            if (string.IsNullOrEmpty(_hostJoinInfo.secret))
+                throw new InvalidOperationException("Only the host of a relay room can authorize a handoff.");
+
+            try
+            {
+                var authorized = await PurrTransportUtils.AuthorizeMigration(_masterServer, relayRoomName,
+                    _hostJoinInfo.secret, RelayPlayerId(nominatedPlayer), cancellationToken, projectKey);
+                _migrationGeneration = authorized.generation;
+                return authorized.authorization;
+            }
+            catch (RelayMigrationRejectedException rejected) when (rejected.generation.HasValue)
+            {
+                _migrationGeneration = rejected.generation;
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Reads the room's migration state from the relay, including the <see cref="MigrationJoinInfo.generation"/>
+        /// to pass to <see cref="ClaimHostMigrationAsync"/>.
+        /// </summary>
+        public Task<MigrationJoinInfo> GetHostMigrationStateAsync()
+        {
+            return PurrTransportUtils.GetMigrationState(_masterServer, relayRoomName, projectKey);
+        }
+
+        /// <summary>
+        /// Host migration over the relay: claims the room so this peer becomes its host, and prepares the next
+        /// StartServer (NetworkManager.PromoteToServer) to take it over. Call it on the elected client only, while
+        /// it still knows the room it joined. Every room secret rotates; the other clients reconnect with
+        /// NetworkManager.TransferToNewServer, which fetches fresh join details.
+        /// <para>Without <paramref name="authorization"/> the claim only succeeds once the old host is gone (a lost
+        /// host); a graceful handoff passes the authorization from <see cref="AuthorizeHostMigrationAsync"/>.
+        /// <paramref name="expectedGeneration"/> defaults to <see cref="migrationGeneration"/>, so the claim fails if
+        /// someone else claimed first. Refusals throw <see cref="RelayMigrationRejectedException"/>.</para>
+        /// </summary>
+        public async Task<MigrationJoinInfo> ClaimHostMigrationAsync(PlayerID promotedPlayer, int? expectedGeneration = null,
+            string authorization = null, CancellationToken cancellationToken = default)
+        {
+            var secret = string.IsNullOrEmpty(authorization) ? currentRoomSecret : authorization;
+            if (string.IsNullOrEmpty(secret))
+                throw new InvalidOperationException("This PurrTransport never joined a relay room, so it cannot claim one.");
+
+            var roomName = _roomName;
+            MigrationJoinInfo claimed;
+            try
+            {
+                claimed = await PurrTransportUtils.ClaimMigration(_masterServer, relayRoomName, secret,
+                    RelayPlayerId(promotedPlayer), expectedGeneration ?? _migrationGeneration, cancellationToken, projectKey);
+            }
+            catch (RelayMigrationRejectedException rejected) when (rejected.generation.HasValue)
+            {
+                // A refusal still tells the current generation, so a retry fences against the right one.
+                _migrationGeneration = rejected.generation;
+                throw;
+            }
+            _migrationGeneration = claimed.generation;
+
+            PrepareHostMigration(
+                new RelayServer { host = string.IsNullOrEmpty(claimed.host) ? _host : claimed.host, region = _region },
+                new HostJoinInfo
+                {
+                    ssl = claimed.ssl,
+                    secret = claimed.secret,
+                    port = claimed.port,
+                    roomName = string.IsNullOrEmpty(claimed.roomName) ? relayRoomName : claimed.roomName,
+                    udpPortV2 = claimed.udpPortV2
+                },
+                roomName);
+            return claimed;
         }
 
         public bool hasRegionAndHost => !string.IsNullOrEmpty(_region) && !string.IsNullOrEmpty(_host);
@@ -319,7 +497,7 @@ namespace PurrNet.Transports
         {
             if (!string.IsNullOrEmpty(_roomName))
             {
-                var (checkedRoom, roomExists) = await WithDeadline(PurrTransportUtils.RoomExistsAsync(_masterServer, _roomName), timeoutSeconds);
+                var (checkedRoom, roomExists) = await WithDeadline(PurrTransportUtils.RoomExistsAsync(_masterServer, _roomName, projectKey), timeoutSeconds);
 
                 if (checkedRoom && roomExists)
                     return await ProbeConnection(address, port, useAddress, timeoutSeconds, token);
@@ -598,6 +776,7 @@ namespace PurrNet.Transports
                 AutoRecycle = true,
                 EnableStatistics = false,
                 IPv6Enabled = false,
+                ReliableRepairs = true,
                 DisconnectTimeout = Mathf.RoundToInt(_timeoutInSeconds * 1000)
             };
 
@@ -608,6 +787,7 @@ namespace PurrNet.Transports
                 AutoRecycle = true,
                 EnableStatistics = false,
                 IPv6Enabled = false,
+                ReliableRepairs = true,
                 DisconnectTimeout = Mathf.RoundToInt(_timeoutInSeconds * 1000)
             };
 
@@ -672,8 +852,11 @@ namespace PurrNet.Transports
         /// <summary>Whether the local client's connection to the relay uses WebRTC.</summary>
         public bool clientUsesWebRtc => _client?.isWebRtc == true;
         private HostJoinInfo _hostJoinInfo;
+        private string _hostJoinKey;
+        private string hostJoinKey => $"{_host}|{_roomName}|{projectKey}";
         readonly TcpConfig _tcpConfig = new(noDelay: true, sendTimeout: 0, receiveTimeout: 0);
 
+        [StripInClientOnlyBuild]
         protected override void StartServerInternal()
         {
             Listen(0);
@@ -714,6 +897,7 @@ namespace PurrNet.Transports
             {
                 case SERVER_PACKET_TYPE.SERVER_AUTHENTICATED:
                     _hasPreparedHostMigration = false;
+                    _lastListenFailure = null;
                     listenerState = ConnectionState.Connected;
                     break;
                 case SERVER_PACKET_TYPE.SERVER_AUTHENTICATION_FAILED:
@@ -828,6 +1012,9 @@ namespace PurrNet.Transports
                 }
                 case SERVER_PACKET_TYPE.SERVER_WEBRTC_SIGNAL:
                     HandleWebRtcSignal(data, true);
+                    break;
+                case SERVER_PACKET_TYPE.SERVER_HOST_VIEW:
+                    _relayKeepsHostView = data.Count > 1 && data.Array[data.Offset + 1] != 0;
                     break;
                 case SERVER_PACKET_TYPE.SERVER_NAT_INTRODUCE:
                 {
@@ -998,9 +1185,12 @@ namespace PurrNet.Transports
         {
             var authenticate = new ClientAuthenticate()
             {
-                roomName = _roomName,
+                roomName = relayRoomName,
                 clientSecret = _hostJoinInfo.secret,
-                webRtcP2P = webRtcP2PAvailable && hostUsesWebRtc
+                webRtcP2P = webRtcP2PAvailable && hostUsesWebRtc,
+                build = SignInValue(relaySignInBuild),
+                tag = SignInValue(relaySignInTag),
+                hostView = true
             };
 
             string json = JsonUtility.ToJson(authenticate);
@@ -1026,10 +1216,13 @@ namespace PurrNet.Transports
 
             var authenticate = new ClientAuthenticate()
             {
-                roomName = _roomName,
+                roomName = relayRoomName,
                 clientSecret = _hostJoinInfo.secret,
                 nat = serverNatEnabled,
-                webRtcP2P = webRtcP2PAvailable
+                webRtcP2P = webRtcP2PAvailable,
+                build = SignInValue(relaySignInBuild),
+                tag = SignInValue(relaySignInTag),
+                hostView = true
             };
 
             string json = JsonUtility.ToJson(authenticate);
@@ -1042,9 +1235,11 @@ namespace PurrNet.Transports
         {
             var authenticate = new ClientAuthenticate()
             {
-                roomName = _roomName,
+                roomName = relayRoomName,
                 clientSecret = _clientJoinInfo.secret,
-                webRtcP2P = webRtcP2PAvailable && clientUsesWebRtc
+                webRtcP2P = webRtcP2PAvailable && clientUsesWebRtc,
+                build = SignInValue(relaySignInBuild),
+                tag = SignInValue(relaySignInTag)
             };
 
             string json = JsonUtility.ToJson(authenticate);
@@ -1057,10 +1252,12 @@ namespace PurrNet.Transports
         {
             var authenticate = new ClientAuthenticate
             {
-                roomName = _roomName,
+                roomName = relayRoomName,
                 clientSecret = _clientJoinInfo.secret,
                 nat = clientNatEnabled,
-                webRtcP2P = webRtcP2PAvailable
+                webRtcP2P = webRtcP2PAvailable,
+                build = SignInValue(relaySignInBuild),
+                tag = SignInValue(relaySignInTag)
             };
 
             string json = JsonUtility.ToJson(authenticate);
@@ -1110,6 +1307,7 @@ namespace PurrNet.Transports
             Disconnect();
         }
 
+        [StripInClientOnlyBuild]
         public async void Listen(ushort port)
         {
             try
@@ -1138,6 +1336,8 @@ namespace PurrNet.Transports
 
                         SetServer(_preparedHostMigrationServer);
                         _hostJoinInfo = _preparedHostMigrationJoinInfo;
+                        _relayRoomName = RelayNameOf(_hostJoinInfo.roomName, _roomName);
+                        NoteRelayUsage(_hostJoinInfo.usage);
                     }
                     else
                     {
@@ -1151,8 +1351,20 @@ namespace PurrNet.Transports
                         if (token.IsCancellationRequested)
                             return;
 
-                        _hostJoinInfo = await PurrTransportUtils.Alloc(_masterServer, _region, _roomName, token);
+                        if (_hostJoinKey != hostJoinKey ||
+                            !await PurrTransportUtils.RoomExistsAsync(_masterServer, _roomName, projectKey))
+                        {
+                            _hostJoinInfo = await PurrTransportUtils.Alloc(_masterServer, _region, _roomName, token, projectKey);
+                            _migrationGeneration = _hostJoinInfo.hasMigrationGeneration
+                                ? _hostJoinInfo.migrationGeneration
+                                : null;
+                            NoteRelayUsage(_hostJoinInfo.usage);
+                        }
+
+                        _relayRoomName = RelayNameOf(_hostJoinInfo.roomName, _roomName);
                     }
+
+                    _hostJoinKey = hostJoinKey;
 
                     if (token.IsCancellationRequested)
                         return;
@@ -1187,17 +1399,32 @@ namespace PurrNet.Transports
                 catch (OperationCanceledException)
                 {
                 }
+                catch (RelayRefusedException e)
+                {
+                    StopListening();
+                    if (e.usage != null && e.usage.isValid) relayUsage = e.usage;
+                    PurrLogger.LogError(e.Message);
+                }
                 catch (Exception e)
                 {
                     StopListening();
-                    PurrLogger.LogException(e);
+                    ReportListenFailure(e);
                 }
             }
             catch (Exception e)
             {
                 StopListening();
-                PurrLogger.LogException(e.Message);
+                ReportListenFailure(e);
             }
+        }
+
+        private void ReportListenFailure(Exception e)
+        {
+            if (e.Message == _lastListenFailure)
+                return;
+
+            _lastListenFailure = e.Message;
+            PurrLogger.LogException(e);
         }
 
         private static void OnError(Exception obj)
@@ -1225,6 +1452,7 @@ namespace PurrNet.Transports
 
             _server = null;
             _relayServerPeer = null;
+            _relayKeepsHostView = false;
             _p2pPeersByConnId.Clear();
             _connIdByP2pPeer.Clear();
             _serverPunches.Clear();
@@ -1295,7 +1523,10 @@ namespace PurrNet.Transports
 
                 AddCancellation(token, false);
 
-                _clientJoinInfo = await PurrTransportUtils.Join(_masterServer, _roomName, token);
+                _clientJoinInfo = await PurrTransportUtils.Join(_masterServer, _roomName, token, projectKey);
+                _migrationGeneration = _clientJoinInfo.hasMigrationGeneration ? _clientJoinInfo.migrationGeneration : null;
+                _relayRoomName = RelayNameOf(_clientJoinInfo.roomName, _roomName);
+                NoteRelayUsage(_clientJoinInfo.usage);
 
                 if (token.IsCancellationRequested)
                     return;
@@ -1408,6 +1639,29 @@ namespace PurrNet.Transports
             }
             else _server.Send(data.segment, (byte)UDPTransport.ToDeliveryMethod(method));
             RaiseDataSent(target, data, true);
+        }
+
+        private bool _relayKeepsHostView;
+
+        internal bool relayKeepsHostView => _relayKeepsHostView && listenerState == ConnectionState.Connected;
+
+        internal void SendForRelayToKeep(Connection target, ByteData odata, Channel method)
+        {
+            if (!relayKeepsHostView || !target.isValid)
+                return;
+
+            _packer.ResetPositionAndMode(false);
+
+            Packer<byte>.Write(_packer, (byte)HOST_PACKET_TYPE.RECORD_ONE);
+            Packer<int>.Write(_packer, target.connectionId);
+            Packer<byte>.Write(_packer, (byte)UDPTransport.ToDeliveryMethod(method));
+            _packer.WriteBytes(odata);
+
+            var data = _packer.ToByteData();
+
+            if (_isUsingUDP)
+                _relayServerPeer?.Send(data.data, data.offset, data.length, DeliveryMethod.ReliableOrdered);
+            else _server?.Send(data.segment, (byte)DeliveryMethod.ReliableOrdered);
         }
 
         public void SendToServer(ByteData data, Channel method = Channel.ReliableOrdered)

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using PurrNet.Modules;
 using PurrNet.Packing;
@@ -15,7 +16,7 @@ namespace PurrNet
         void TriggerCallback(PlayerID playerId, BitPacker data, bool asServer);
     }
 
-    internal readonly struct PlayerBroadcastCallback<T> : IPlayerBroadcastCallback
+    internal readonly partial struct PlayerBroadcastCallback<T> : IPlayerBroadcastCallback
     {
         readonly PlayerBroadcastDelegate<T> callback;
 
@@ -33,10 +34,14 @@ namespace PurrNet
         {
             var result = default(T);
             Packer<T>.Read(data, ref result);
+            RecordReceived(playerId, in result);
             callback?.Invoke(playerId, result, asServer);
         }
+
+        partial void RecordReceived(PlayerID playerId, in T data);
     }
 
+    [PackerDependencies]
     public class PlayersBroadcaster : INetworkModule, IPlayerBroadcaster, IPromoteToServerModule
     {
         private readonly BroadcastModule _broadcastModule;
@@ -73,8 +78,9 @@ namespace PurrNet
 
         private void OnRawDataReceived(Connection conn, uint hash, BitPacker data)
         {
-            if (!_playersManager.TryGetPlayer(conn, out var player))
-                player = default;
+            var player = PlayerID.Server;
+            if (_asServer && !_playersManager.TryGetAuthenticatedPlayer(conn, out player))
+                return;
 
             var bitpos = data.positionInBits;
             if (_actions.TryGetValue(hash, out var actions))
@@ -126,9 +132,37 @@ namespace PurrNet
             }
         }
 
+        /// <summary>
+        /// Raised before a reliable-ordered message to players goes out, so queued data that
+        /// must precede it on the same channel (deferred spawns) can be flushed first.
+        /// </summary>
+        internal event Action onBeforeReliableOrderedSend;
+
+        private bool _inBeforeSend;
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+        private void BeforeSend(Channel method)
+        {
+            if (method != Channel.ReliableOrdered || onBeforeReliableOrderedSend == null || _inBeforeSend)
+                return;
+
+            _inBeforeSend = true;
+            try
+            {
+                onBeforeReliableOrderedSend();
+            }
+            finally
+            {
+                _inBeforeSend = false;
+            }
+        }
+
         public void Send<T>(PlayerID player, T data, Channel method = Channel.ReliableOrdered,
             MTUExceededBehaviour? mtuOverride = null)
         {
+            if (player != PlayerID.Server)
+                BeforeSend(method);
+
             if (player == PlayerID.Server)
             {
                 SendToServer(data, method, mtuOverride);
@@ -138,31 +172,59 @@ namespace PurrNet
             if (player.isBot)
                 return;
 
+            if (player == PlayerID.hostView)
+            {
+                _broadcastModule.SendToHostView(data, method, _playersManager);
+                return;
+            }
+
             if (_playersManager.TryGetConnection(player, out var conn))
                 _broadcastModule.Send(conn, data, method, mtuOverride);
+        }
+
+        internal bool keepsHostView => _broadcastModule.keepsHostView;
+
+        internal void SendToHostView<T>(T data, Channel method = Channel.ReliableOrdered)
+        {
+            if (!_broadcastModule.keepsHostView || !_playersManager.TryGetHostViewConnection(out var conn))
+                return;
+
+            BeforeSend(method);
+            _broadcastModule.SendToHostView(conn, data, method);
         }
 
         public void Send<T>(IEnumerable<PlayerID> players, T data, Channel method = Channel.ReliableOrdered,
             MTUExceededBehaviour? mtuOverride = null)
         {
+            BeforeSend(method);
             _connections.Clear();
+
+            bool toHostView = false;
 
             foreach (var player in players)
             {
                 if (player.isBot)
                     continue;
 
-                if (_playersManager.TryGetConnection(player, out var conn))
+                if (player == PlayerID.hostView)
+                    toHostView = true;
+                else if (_playersManager.TryGetConnection(player, out var conn))
                     _connections.Add(conn);
             }
 
             _broadcastModule.Send(_connections, data, method, mtuOverride);
+
+            if (toHostView)
+                _broadcastModule.SendToHostView(data, method, _playersManager);
         }
 
         public void Send<T>(IReadOnlyList<PlayerID> players, T data, Channel method = Channel.ReliableOrdered,
             MTUExceededBehaviour? mtuOverride = null)
         {
+            BeforeSend(method);
             _connections.Clear();
+
+            bool toHostView = false;
 
             for (var index = 0; index < players.Count; index++)
             {
@@ -170,17 +232,25 @@ namespace PurrNet
                 if (player.isBot)
                     continue;
 
-                if (_playersManager.TryGetConnection(player, out var conn))
+                if (player == PlayerID.hostView)
+                    toHostView = true;
+                else if (_playersManager.TryGetConnection(player, out var conn))
                     _connections.Add(conn);
             }
 
             _broadcastModule.Send(_connections, data, method, mtuOverride);
+
+            if (toHostView)
+                _broadcastModule.SendToHostView(data, method, _playersManager);
         }
 
         public void Send<T>(IList<PlayerID> players, T data, Channel method = Channel.ReliableOrdered,
             MTUExceededBehaviour? mtuOverride = null)
         {
+            BeforeSend(method);
             _connections.Clear();
+
+            bool toHostView = false;
 
             for (var index = 0; index < players.Count; index++)
             {
@@ -188,16 +258,22 @@ namespace PurrNet
                 if (player.isBot)
                     continue;
 
-                if (_playersManager.TryGetConnection(player, out var conn))
+                if (player == PlayerID.hostView)
+                    toHostView = true;
+                else if (_playersManager.TryGetConnection(player, out var conn))
                     _connections.Add(conn);
             }
 
             _broadcastModule.Send(_connections, data, method, mtuOverride);
+
+            if (toHostView)
+                _broadcastModule.SendToHostView(data, method, _playersManager);
         }
 
         public void SendToAll<T>(T data, Channel method = Channel.ReliableOrdered,
             MTUExceededBehaviour? mtuOverride = null)
         {
+            BeforeSend(method);
             _broadcastModule.SendToAll(data, method, mtuOverride);
         }
 

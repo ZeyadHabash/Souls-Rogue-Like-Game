@@ -8,7 +8,17 @@ namespace PurrNet
 {
     public sealed partial class NetworkAnimator : ITick
     {
-        private DisposableList<NetAnimatorRPC> _dirty = DisposableList<NetAnimatorRPC>.Create();
+        private DisposableList<NetAnimatorRPC> _dirtyList;
+
+        private ref DisposableList<NetAnimatorRPC> _dirty
+        {
+            get
+            {
+                if (_dirtyList.isDisposed)
+                    _dirtyList = DisposableList<NetAnimatorRPC>.Create();
+                return ref _dirtyList;
+            }
+        }
         readonly List<NetAnimatorRPC> _ikActions = new List<NetAnimatorRPC>();
 
         readonly List<PlayerID> _reconcilePlayers = new List<PlayerID>();
@@ -18,15 +28,24 @@ namespace PurrNet
         // is active again a full reconcile is re-sent
         private bool _needsStateReconcile;
 
+        protected override void OnDestroy()
+        {
+            base.OnDestroy();
+            _dirtyList.Dispose();
+        }
+
         protected override void OnObserverAdded(PlayerID player, bool isSpawner)
         {
-            if (isSpawner)
+            // The host shares the server animator, so its snapshot could overwrite newer owner updates.
+            if (isSpawner || !TryGetSendTarget(player, false, out var target))
+            {
                 return;
+            }
 
             using var data = NetAnimatorActionBatch.CreateReconcile(
                 _dontSyncHashes, _animator, false, _boolValues, _floatValues, _intValues);
-            ReconcileState(player, data);
-            _reconcilePlayers.Add(player);
+            ReconcileState(target, data);
+            _reconcilePlayers.Add(target);
 
             if (_animator && !_animator.isActiveAndEnabled)
                 _needsStateReconcile = true;

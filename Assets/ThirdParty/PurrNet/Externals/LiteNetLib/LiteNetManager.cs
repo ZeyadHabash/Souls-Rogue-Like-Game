@@ -68,6 +68,7 @@ namespace LiteNetLib
 
         private Thread _logicThread;
         private bool _manualMode;
+        public bool ManualLogic;
         private readonly AutoResetEvent _updateTriggerEvent = new AutoResetEvent(true);
 
         private NetEvent _pendingEventHead;
@@ -240,6 +241,14 @@ namespace LiteNetLib
         /// and connection in result
         /// </summary>
         public bool MtuDiscovery = false;
+
+        /// <summary>
+        /// Offers reliable repairs when connecting and accepts them from peers that offer them. A
+        /// connection that both ends agree on marks resends and adds repair packets to its reliable
+        /// channels, so a lost packet is rebuilt without waiting for a resend. Peers running stock
+        /// LiteNetLib never offer or accept, so connections to them keep the stock wire format.
+        /// </summary>
+        public bool ReliableRepairs = false;
 
         /// <summary>
         /// First peer. Useful for Client mode
@@ -600,14 +609,17 @@ namespace LiteNetLib
         /// </remarks>
         public void ManualUpdate(float elapsedMilliseconds)
         {
-            if (!_manualMode)
+            if (!_manualMode && !ManualLogic)
                 return;
+
+            if (!_manualMode)
+                ProcessDelayedPackets();
 
             for (var netPeer = _headPeer; netPeer != null; netPeer = netPeer.NextPeer)
             {
                 if (netPeer.ConnectionState == ConnectionState.Disconnected && netPeer.TimeSinceLastPacket > DisconnectTimeout)
                 {
-                    RemovePeer(netPeer, false);
+                    RemovePeer(netPeer, !_manualMode);
                 }
                 else
                 {
@@ -1503,7 +1515,7 @@ namespace LiteNetLib
 #endif
 
             _updateTriggerEvent.Set();
-            if (!_manualMode)
+            if (!_manualMode && _logicThread != null)
             {
                 _logicThread.Join();
                 _logicThread = null;

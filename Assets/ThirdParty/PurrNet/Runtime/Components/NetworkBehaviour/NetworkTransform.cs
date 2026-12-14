@@ -14,9 +14,35 @@ using UnityEngine.Serialization;
 namespace PurrNet
 {
     [AddComponentMenu("PurrNet/Network Transform")]
+    [PackerDependencies(typeof(NetworkID), typeof(SceneID))]
     public sealed class NetworkTransform : NetworkIdentity, INetworkTransform
     {
         public static INetworkTransformPositionTransform defaultPositionTransform { get; set; }
+
+        public static float defaultPositionTolerance { get; set; } = DEFAULT_POSITION_TOLERANCE;
+
+        public static float defaultRotationTolerance { get; set; }
+
+        private float? _positionTolerance;
+        private float? _rotationTolerance;
+
+        public float positionTolerance
+        {
+            get => _positionTolerance ?? defaultPositionTolerance;
+            set => _positionTolerance = Mathf.Max(0f, value);
+        }
+
+        public float rotationTolerance
+        {
+            get => _rotationTolerance ?? defaultRotationTolerance;
+            set => _rotationTolerance = Mathf.Max(0f, value);
+        }
+
+        public void ResetTolerances()
+        {
+            _positionTolerance = null;
+            _rotationTolerance = null;
+        }
 
         [Header("What to Sync")]
         [Tooltip("Whether to sync the position of the transform. And if so, in what space.")]
@@ -45,7 +71,7 @@ namespace PurrNet
         [Tooltip("The maximum amount of buffered ticks to store.\nThis is used for interpolation.")]
         [SerializeField, PurrLock, Min(1)] private int _maxBufferSize = 2;
 #if UNITY_PHYSICS_3D
-        [Tooltip("Will enforce the character controller getting enabled and disabled when attempting to sync the transform - CAUTION - Physics events can/will be called multiple times")]
+        [Tooltip("Applies received movement through an active Character Controller while preserving trigger contacts. The received pose remains authoritative if collisions or Min Move Distance prevent reaching it.")]
         [SerializeField]
         private bool _characterControllerPatch;
 #endif
@@ -207,6 +233,12 @@ namespace PurrNet
 
         private void OnValidate()
         {
+            if (_frameUpdateList != null)
+            {
+                UnregisterFrameUpdate();
+                RegisterFrameUpdate();
+            }
+
             if (!Application.isPlaying || !isSpawned)
             {
                 _inspectorAdaptiveSync = _adaptiveSynchronization;
@@ -270,6 +302,8 @@ namespace PurrNet
 
         private void ApplyStrategySettings()
         {
+            _resting = false;
+            WakeAdaptiveRender();
             _activeStrategy = _adaptiveSynchronization == AdaptiveSyncLevel.Off
                 ? null
                 : _customStrategy ?? _defaultStrategies[Mathf.Clamp((int)_adaptiveSynchronization, 1, 4) - 1];
@@ -350,13 +384,16 @@ namespace PurrNet
         private Rigidbody2D _rb2d;
         private bool _hasRigidbody2D;
 #endif
-        private const float POSE_VECTOR_EPSILON_SQR = 1e-8f;
+        private const float DEFAULT_POSITION_TOLERANCE = 1e-4f;
+        private const float POSE_VECTOR_EPSILON_SQR = DEFAULT_POSITION_TOLERANCE * DEFAULT_POSITION_TOLERANCE;
 #if UNITY_PHYSICS_2D
         private const float RIGIDBODY_2D_ROTATION_EPSILON = 0.005f;
 #endif
 #if UNITY_PHYSICS_3D || UNITY_PHYSICS_2D
         private Transform _networkPosePositionParent;
         private Vector3 _networkPosePositionAnchor;
+        private bool _hasNetworkPoseAbsolute;
+        private double3 _networkPoseAbsolute;
         private Transform _networkPoseRotationParent;
         private Quaternion _networkPoseRotationAnchor;
 #endif
@@ -368,16 +405,20 @@ namespace PurrNet
         public Quaternion rotation { get; private set; }
         public Vector3 localScale { get; private set; }
 
-        private Action _onUpdate;
-        private Action _onLateUpdate;
-        private Action _onLateLateUpdate;
+        private Action _onFrameUpdate;
 #if UNITY_PHYSICS_3D || UNITY_PHYSICS_2D
         private Action _onLateFixedUpdate;
         private int _lateFixedUpdateHandle = PurrAction<Action>.InvalidHandle;
 #endif
-        private int _updateHandle = PurrAction<Action>.InvalidHandle;
-        private int _lateUpdateHandle = PurrAction<Action>.InvalidHandle;
-        private int _lateLateUpdateHandle = PurrAction<Action>.InvalidHandle;
+        private PurrAction<Action> _frameUpdateList;
+        private int _frameUpdateHandle = PurrAction<Action>.InvalidHandle;
+
+        private bool _resting;
+        private bool _hasRawPose;
+        private bool _latestDirty = true;
+        private Vector3 _rawPosition;
+        private Quaternion _rawRotation;
+        private Vector3 _rawScale;
 
         private bool _positionTransformExplicit;
         private bool _useAbsoluteFrame;
@@ -402,9 +443,7 @@ namespace PurrNet
 
         private void Awake()
         {
-            _onUpdate = OnUpdate;
-            _onLateUpdate = OnLateUpdate;
-            _onLateLateUpdate = LateLateUpdate;
+            _onFrameUpdate = OnFrameUpdate;
 #if UNITY_PHYSICS_3D || UNITY_PHYSICS_2D
             _onLateFixedUpdate = LateFixedUpdate;
 #endif
@@ -428,11 +467,11 @@ namespace PurrNet
         private void OnEnable()
         {
             CacheCurrentPose();
-            _updateHandle = UnityUpdate.update.Add(_onUpdate);
-            _lateUpdateHandle = UnityUpdate.lateUpdate.Add(_onLateUpdate);
-            _lateLateUpdateHandle = UnityLatestUpdate.latestUpdate.Add(_onLateLateUpdate);
+            _resting = false;
+            RegisterFrameUpdate();
 #if UNITY_PHYSICS_3D || UNITY_PHYSICS_2D
-            _lateFixedUpdateHandle = UnityLatestUpdate.fixedUpdate.Add(_onLateFixedUpdate);
+            if (hasBody)
+                _lateFixedUpdateHandle = UnityLatestUpdate.fixedUpdate.Add(_onLateFixedUpdate);
 #endif
 
             if (!_trs)
@@ -454,22 +493,56 @@ namespace PurrNet
 
         private void OnDisable()
         {
-            UnityUpdate.update.RemoveAt(_updateHandle, _onUpdate);
-            UnityUpdate.lateUpdate.RemoveAt(_lateUpdateHandle, _onLateUpdate);
-            UnityLatestUpdate.latestUpdate.RemoveAt(_lateLateUpdateHandle, _onLateLateUpdate);
-            _updateHandle = PurrAction<Action>.InvalidHandle;
-            _lateUpdateHandle = PurrAction<Action>.InvalidHandle;
-            _lateLateUpdateHandle = PurrAction<Action>.InvalidHandle;
+            UnregisterFrameUpdate();
 #if UNITY_PHYSICS_3D || UNITY_PHYSICS_2D
-            UnityLatestUpdate.fixedUpdate.RemoveAt(_lateFixedUpdateHandle, _onLateFixedUpdate);
+            if (_lateFixedUpdateHandle != PurrAction<Action>.InvalidHandle)
+                UnityLatestUpdate.fixedUpdate.RemoveAt(_lateFixedUpdateHandle, _onLateFixedUpdate);
             _lateFixedUpdateHandle = PurrAction<Action>.InvalidHandle;
 #endif
         }
+
+        private void RegisterFrameUpdate()
+        {
+            _frameUpdateList = _interpolationTiming switch
+            {
+                InterpolationTiming.LateUpdate => UnityUpdate.lateUpdate,
+                InterpolationTiming.LateLateUpdate => UnityLatestUpdate.latestUpdate,
+                _ => UnityUpdate.update
+            };
+            _frameUpdateHandle = _frameUpdateList.Add(_onFrameUpdate);
+        }
+
+        private void UnregisterFrameUpdate()
+        {
+            _frameUpdateList?.RemoveAt(_frameUpdateHandle, _onFrameUpdate);
+            _frameUpdateList = null;
+            _frameUpdateHandle = PurrAction<Action>.InvalidHandle;
+        }
+
+#if UNITY_PHYSICS_3D || UNITY_PHYSICS_2D
+        private bool hasBody
+        {
+            get
+            {
+#if UNITY_PHYSICS_3D
+                if (_hasRigidbody)
+                    return true;
+#endif
+#if UNITY_PHYSICS_2D
+                if (_hasRigidbody2D)
+                    return true;
+#endif
+                return false;
+            }
+        }
+#endif
 
         protected override void OnEarlySpawn()
         {
             _trs = transform;
             _hasLivePose = false;
+            InvalidateLatest();
+            _resting = false;
             CacheCurrentPose();
             ReCacheIsController();
             ResolvePositionTransform();
@@ -565,6 +638,7 @@ namespace PurrNet
             _cachedConnectedOwner = hasConnectedOwner;
             ReCacheIsController();
             BumpSendGen();
+            ntServerModule?.ControllerChanged(this);
 
             if (asServer)
                 ResetUnreliableRecvState();
@@ -584,11 +658,11 @@ namespace PurrNet
             {
                 var state = currentState;
 
-                if (newOwner.HasValue && newOwner != localPlayer)
-                    SendLatestState(newOwner.Value, state, false, _sendGen);
+                if (newOwner.HasValue && TryGetSendTarget(newOwner.Value, false, out var newTarget))
+                    SendLatestState(newTarget, state, false, _sendGen);
 
-                if (oldOwner.HasValue && newOwner != oldOwner && oldOwner != localPlayer)
-                    SendLatestState(oldOwner.Value, state, false, _sendGen);
+                if (oldOwner.HasValue && newOwner != oldOwner && TryGetSendTarget(oldOwner.Value, false, out var oldTarget))
+                    SendLatestState(oldTarget, state, false, _sendGen);
             }
             else if (newOwner == localPlayer && !isServer)
             {
@@ -669,10 +743,8 @@ namespace PurrNet
             var targets = ListPool<PlayerID>.Instantiate();
             for (int i = 0; i < players.Count; i++)
             {
-                var player = players[i];
-                if (player == localPlayer || (_ownerAuth && player == owner))
-                    continue;
-                targets.Add(player);
+                if (TryGetSendTarget(players[i], _ownerAuth, out var target))
+                    targets.Add(target);
             }
 
             if (targets.Count == 1)
@@ -706,6 +778,16 @@ namespace PurrNet
             if (!networkManager || !id.HasValue)
                 return;
 
+            var registered = isServer ? ntServerModule : ntClientModule;
+            if (registered != null)
+            {
+                registered.InvalidateSendBaseline(player, this, enqueue);
+                return;
+            }
+
+            if (GetNTIndex(isServer) < 0)
+                return;
+
             if (networkManager.TryGetModule<NetworkTransformFactory>(isServer, out var factory) &&
                 factory.TryGetModule(sceneId, out var ntModule))
                 ntModule.InvalidateSendBaseline(player, id.Value, enqueue);
@@ -716,12 +798,12 @@ namespace PurrNet
         /// </summary>
         public void ForceSync(PlayerID target)
         {
-            if (target == localPlayer)
+            if (!TryGetSendTarget(target, false, out var sendTarget))
                 return;
 
             BumpSendGen(target);
             RefreshCurrentState();
-            SendLatestState(target, currentState, true, _sendGen);
+            SendLatestState(sendTarget, currentState, true, _sendGen);
         }
 
         /// <summary>
@@ -740,16 +822,11 @@ namespace PurrNet
             if (isServer)
             {
                 int obCount = observers.Count;
-                var localP = localPlayer;
 
                 for (var i = 0; i < obCount; i++)
                 {
-                    var observer = observers[i];
-
-                    if ((_ownerAuth && owner == observer) || observer == localP)
-                        continue;
-
-                    SendLatestState(observer, state, true, _sendGen);
+                    if (TryGetSendTarget(observers[i], _ownerAuth, out var target))
+                        SendLatestState(target, state, true, _sendGen);
                 }
             }
             else
@@ -774,16 +851,11 @@ namespace PurrNet
             ApplyLerpedPosition();
 
             int obCount = observers.Count;
-            var localP = localPlayer;
 
             for (var i = 0; i < obCount; i++)
             {
-                var observer = observers[i];
-
-                if (owner == observer || observer == localP)
-                    continue;
-
-                SendLatestState(observer, state, true, _sendGen);
+                if (TryGetSendTarget(observers[i], true, out var target))
+                    SendLatestState(target, state, true, _sendGen);
             }
         }
 
@@ -794,6 +866,7 @@ namespace PurrNet
         /// </summary>
         public void ClearInterpolation(Vector3? targetPos, Quaternion? targetRot, Vector3? targetScale)
         {
+            _resting = false;
             _hasCorrOffset = false;
             _corrPending = false;
             _hasPrevAnchor = false;
@@ -886,32 +959,41 @@ namespace PurrNet
 #if UNITY_PHYSICS_3D
         private void StabilizeObserverRigidbody()
         {
-            if (_cachedIsController || !_hasRigidbody)
+            if (_cachedIsController || !_hasRigidbody || !_rb)
+                return;
+
+            if (_resting && _rb.IsSleeping())
                 return;
 
             var targetPosition = syncPosition ? ResolveNetworkPosePosition() : position;
             var targetRotation = syncRotation ? ResolveNetworkPoseRotation() : rotation;
 
+            float positionTolerance = this.positionTolerance;
             ApplyObserverRigidbodyPose(
-                _rb, syncPosition, targetPosition, syncRotation, targetRotation);
+                _rb, syncPosition, targetPosition, syncRotation, targetRotation,
+                positionTolerance * positionTolerance, rotationTolerance);
+
+            if (_resting && !_rb.isKinematic)
+                _rb.Sleep();
         }
 
         internal static void ApplyObserverRigidbodyPose(
             Rigidbody body, bool applyPosition, Vector3 targetPosition,
-            bool applyRotation, Quaternion targetRotation)
+            bool applyRotation, Quaternion targetRotation,
+            float positionToleranceSqr = POSE_VECTOR_EPSILON_SQR, float rotationTolerance = 0f)
         {
             if (!body)
                 return;
 
             if (applyPosition)
             {
-                if ((body.position - targetPosition).sqrMagnitude > POSE_VECTOR_EPSILON_SQR)
+                if ((body.position - targetPosition).sqrMagnitude > positionToleranceSqr)
                     body.position = targetPosition;
             }
 
             if (applyRotation)
             {
-                if (HasRotationChanged(body.rotation, targetRotation))
+                if (HasRotationChanged(body.rotation, targetRotation, rotationTolerance))
                     body.rotation = targetRotation;
             }
 
@@ -944,16 +1026,25 @@ namespace PurrNet
             if (_cachedIsController || !_hasRigidbody2D || !_rb2d)
                 return;
 
+            if (_resting && _rb2d.IsSleeping())
+                return;
+
             var targetPosition = syncPosition ? ResolveNetworkPosePosition() : position;
             var targetRotation = syncRotation ? ResolveNetworkPoseRotation() : rotation;
 
+            float positionTolerance = this.positionTolerance;
             ApplyObserverRigidbodyPose(
-                _rb2d, syncPosition, targetPosition, syncRotation, targetRotation);
+                _rb2d, syncPosition, targetPosition, syncRotation, targetRotation,
+                positionTolerance * positionTolerance, rotationTolerance);
+
+            if (_resting && _rb2d.bodyType == RigidbodyType2D.Dynamic)
+                _rb2d.Sleep();
         }
 
         private static void ApplyObserverRigidbodyPose(
             Rigidbody2D body, bool applyPosition, Vector3 targetPosition,
-            bool applyRotation, Quaternion targetRotation)
+            bool applyRotation, Quaternion targetRotation,
+            float positionToleranceSqr = POSE_VECTOR_EPSILON_SQR, float rotationTolerance = 0f)
         {
             if (!body)
                 return;
@@ -961,7 +1052,7 @@ namespace PurrNet
             if (applyPosition)
             {
                 var worldPosition = new Vector2(targetPosition.x, targetPosition.y);
-                if ((body.position - worldPosition).sqrMagnitude > POSE_VECTOR_EPSILON_SQR)
+                if ((body.position - worldPosition).sqrMagnitude > positionToleranceSqr)
                     body.position = worldPosition;
             }
 
@@ -969,7 +1060,7 @@ namespace PurrNet
             {
                 float worldRotation = targetRotation.eulerAngles.z;
                 if (Mathf.Abs(Mathf.DeltaAngle(body.rotation, worldRotation)) >
-                    RIGIDBODY_2D_ROTATION_EPSILON)
+                    Mathf.Max(rotationTolerance, RIGIDBODY_2D_ROTATION_EPSILON))
                     body.rotation = worldRotation;
             }
 
@@ -998,10 +1089,9 @@ namespace PurrNet
         }
 #endif
 
-        private void OnUpdate()
+        private void OnFrameUpdate()
         {
-            if (_interpolationTiming == InterpolationTiming.Update)
-                UpdateNT();
+            UpdateNT();
 
             if (_adaptiveDebugDump && _trs)
             {
@@ -1011,20 +1101,12 @@ namespace PurrNet
             }
         }
 
-        private void OnLateUpdate()
-        {
-            if (_interpolationTiming == InterpolationTiming.LateUpdate)
-                UpdateNT();
-        }
-
-        private void LateLateUpdate()
-        {
-            if (_interpolationTiming == InterpolationTiming.LateLateUpdate)
-                UpdateNT();
-        }
-
         private void OnIsControlledChanged(bool isController)
         {
+            _resting = false;
+            InvalidateLatest();
+            WakeAdaptiveRender();
+
             if (isController)
             {
                 _hasLivePose = true;
@@ -1064,10 +1146,20 @@ namespace PurrNet
             _networkPosePositionAnchor = nparent
                 ? nparent.InverseTransformPoint(worldPosition)
                 : worldPosition;
+            _hasNetworkPoseAbsolute = false;
+        }
+
+        private void CaptureNetworkPosePosition(in Vector3WithParent sample)
+        {
+            CaptureNetworkPosePosition(sample.position);
+            _hasNetworkPoseAbsolute = sample.TryGetAbsolute(out _networkPoseAbsolute);
         }
 
         private Vector3 ResolveNetworkPosePosition()
         {
+            if (_hasNetworkPoseAbsolute && TryResolvePositionTransform(out var positionTrs))
+                return positionTrs.ToLocal(this, _networkPoseAbsolute);
+
             var nparent = _networkPosePositionParent;
             return _syncPosition == SyncMode.Local && nparent && _trs.parent == nparent
                 ? nparent.TransformPoint(_networkPosePositionAnchor)
@@ -1100,19 +1192,62 @@ namespace PurrNet
             bool isLocalController = _cachedIsController;
 
             if (!isLocalController)
+            {
+                if (_resting && IsRawPoseUnchanged())
+                    return;
+
+                _resting = false;
                 ApplyLerpedPosition();
-            _latestData = GetCurrentTransformData();
-            RefreshLatestFrame();
+            }
+
+            RefreshLatestData();
+
+            if (!isLocalController)
+                _resting = IsInterpolationSettled();
+        }
+
+        private bool IsRawPoseUnchanged()
+        {
+            ReadRawPose(out var pos, out var rot, out var scale);
+            return _hasRawPose && pos.Equals(_rawPosition) && rot.Equals(_rawRotation) && scale.Equals(_rawScale);
+        }
+
+        private void InvalidateLatest()
+        {
+            _hasRawPose = false;
+            _latestDirty = true;
+        }
+
+        private void RefreshLatestData()
+        {
+            ReadRawPose(out var pos, out var rot, out var scale);
+
+            if (_hasRawPose && !_useAbsoluteFrame && pos.Equals(_rawPosition) && rot.Equals(_rawRotation) &&
+                scale.Equals(_rawScale))
+                return;
+
+            _rawPosition = pos;
+            _rawRotation = rot;
+            _rawScale = scale;
+            _hasRawPose = true;
+            _latestDirty = true;
+            _latestData = BuildTransformData(pos, rot, scale);
+        }
+
+        private bool IsInterpolationSettled()
+        {
+            if (TryResolvePositionTransform(out _))
+                return false;
+
+            return (!syncPosition || _position.bufferSize == 0) &&
+                   (!syncRotation || _rotation.bufferSize == 0) &&
+                   (!syncScale || _scale.bufferSize == 0);
         }
 
         private void ApplyLerpedPosition()
         {
 #if UNITY_PHYSICS_3D
             bool hasRigidbody = _hasRigidbody && _rb;
-            bool disableController = !hasRigidbody && _controller && _controller.enabled;
-
-            if (disableController && _characterControllerPatch)
-                _controller.enabled = false;
 #endif
 #if UNITY_PHYSICS_2D
             bool hasRigidbody2D = _hasRigidbody2D && _rb2d;
@@ -1120,16 +1255,20 @@ namespace PurrNet
 
             var worldPos = position;
             var worldRot = rotation;
+            float positionTolerance = this.positionTolerance;
+            float positionToleranceSqr = positionTolerance * positionTolerance;
+            float rotationTolerance = this.rotationTolerance;
             bool applyTransformPosition = false;
             bool applyTransformRotation = false;
 
             if (syncPosition)
             {
-                worldPos = _position.Advance(Time.unscaledDeltaTime).position;
+                var positionSample = _position.Advance(Time.unscaledDeltaTime);
+                worldPos = positionSample.position;
 #if UNITY_PHYSICS_3D
                 if (hasRigidbody)
                 {
-                    if ((_rb.position - worldPos).sqrMagnitude > POSE_VECTOR_EPSILON_SQR)
+                    if ((_rb.position - worldPos).sqrMagnitude > positionToleranceSqr)
                         _rb.position = worldPos;
                 }
 #endif
@@ -1137,15 +1276,15 @@ namespace PurrNet
                 if (hasRigidbody2D)
                 {
                     var worldPosition2D = new Vector2(worldPos.x, worldPos.y);
-                    if ((_rb2d.position - worldPosition2D).sqrMagnitude > POSE_VECTOR_EPSILON_SQR)
+                    if ((_rb2d.position - worldPosition2D).sqrMagnitude > positionToleranceSqr)
                         _rb2d.position = worldPosition2D;
                 }
 #endif
                 applyTransformPosition =
-                    (_trs.position - worldPos).sqrMagnitude > POSE_VECTOR_EPSILON_SQR;
+                    (_trs.position - worldPos).sqrMagnitude > positionToleranceSqr;
                 position = worldPos;
 #if UNITY_PHYSICS_3D || UNITY_PHYSICS_2D
-                CaptureNetworkPosePosition(worldPos);
+                CaptureNetworkPosePosition(in positionSample);
 #endif
             }
 
@@ -1155,7 +1294,7 @@ namespace PurrNet
 #if UNITY_PHYSICS_3D
                 if (hasRigidbody)
                 {
-                    if (HasRotationChanged(_rb.rotation, worldRot))
+                    if (HasRotationChanged(_rb.rotation, worldRot, rotationTolerance))
                         _rb.rotation = worldRot;
                 }
 #endif
@@ -1164,16 +1303,30 @@ namespace PurrNet
                 {
                     float worldRotation2D = worldRot.eulerAngles.z;
                     if (Mathf.Abs(Mathf.DeltaAngle(_rb2d.rotation, worldRotation2D)) >
-                        RIGIDBODY_2D_ROTATION_EPSILON)
+                        Mathf.Max(rotationTolerance, RIGIDBODY_2D_ROTATION_EPSILON))
                         _rb2d.rotation = worldRotation2D;
                 }
 #endif
-                applyTransformRotation = HasRotationChanged(_trs.rotation, worldRot);
+                applyTransformRotation = HasRotationChanged(_trs.rotation, worldRot, rotationTolerance);
                 rotation = worldRot;
 #if UNITY_PHYSICS_3D || UNITY_PHYSICS_2D
                 CaptureNetworkPoseRotation(worldRot);
 #endif
             }
+
+#if UNITY_PHYSICS_3D
+            bool syncController = !hasRigidbody && _characterControllerPatch &&
+                                  _controller && _controller.enabled && _controller.gameObject.activeInHierarchy;
+            if (syncController && applyTransformPosition)
+            {
+                // Toggling enabled recreates the controller and its trigger contacts every
+                // frame, including while standing still. Move keeps those contacts alive.
+                _controller.Move(worldPos - _trs.position);
+                applyTransformPosition =
+                    (_trs.position - worldPos).sqrMagnitude > positionToleranceSqr;
+            }
+            bool correctControllerPose = syncController && applyTransformPosition;
+#endif
 
             switch (applyTransformPosition)
             {
@@ -1202,21 +1355,27 @@ namespace PurrNet
             }
 
 #if UNITY_PHYSICS_3D
-            if (disableController && _characterControllerPatch)
-                _controller.enabled = true;
+            // An observer must still reach the received pose when Move clips against local
+            // geometry or ignores a small delta. Sync its corrected transform without
+            // disabling the controller or changing its collision/movement configuration.
+            if (correctControllerPose)
+                Physics.SyncTransforms();
 #endif
         }
 
-        private static bool HasRotationChanged(Quaternion current, Quaternion target)
+        private static bool HasRotationChanged(Quaternion current, Quaternion target, float tolerance)
         {
-            return Quaternion.Angle(current, target) > 0f;
+            return Quaternion.Angle(current, target) > tolerance;
         }
 
         private NetworkTransformData GetCurrentTransformData()
         {
-            Vector3 pos;
-            Quaternion rot;
+            ReadRawPose(out var pos, out var rot, out var scale);
+            return BuildTransformData(pos, rot, scale);
+        }
 
+        private void ReadRawPose(out Vector3 pos, out Quaternion rot, out Vector3 scale)
+        {
             if (_syncPosition == _syncRotation)
             {
                 switch (_syncPosition)
@@ -1251,16 +1410,22 @@ namespace PurrNet
                 };
             }
 
-            var ntScale = _syncScale ? _trs.localScale : default;
+            scale = _syncScale ? _trs.localScale : default;
+        }
 
+        private NetworkTransformData BuildTransformData(Vector3 pos, Quaternion rot, Vector3 scale)
+        {
             if (_useAbsoluteFrame)
-                return new NetworkTransformData(null, positionTransform.ToAbsolute(this, pos), rot, ntScale);
+                return new NetworkTransformData(null, positionTransform.ToAbsolute(this, pos), rot, scale);
 
-            return new NetworkTransformData((CompressedVector3)pos, null, rot, ntScale);
+            return new NetworkTransformData((CompressedVector3)pos, null, rot, scale);
         }
 
         void OnTransformParentChanged()
         {
+            _resting = false;
+            InvalidateLatest();
+
             if (!isSpawned)
                 return;
 
@@ -1310,6 +1475,7 @@ namespace PurrNet
 
         private void TeleportToData(NetworkTransformData data)
         {
+            _resting = false;
             var p = _trs.parent;
 
             if (syncPosition)
@@ -1366,13 +1532,22 @@ namespace PurrNet
 
         internal NTEncodeCache unreliableEncodeCache;
 
+        internal NTRecvHistory unreliableRecvHistory;
+
         internal int ntIndex = -1;
 
         internal NetworkID ntNid;
 
         internal bool ntRegistered;
 
+        // Bumped on every registration so in-flight entries of a previous one are ignored.
+        internal uint ntLife;
+
         internal int ntServerIndex = -1;
+
+        // The modules this transform is registered with, so per-observer callbacks skip the lookups.
+        internal NetworkTransformModule ntServerModule;
+        internal NetworkTransformModule ntClientModule;
 
         internal int GetNTIndex(bool asServer) => asServer ? ntServerIndex : ntIndex;
 
@@ -1465,9 +1640,21 @@ namespace PurrNet
 
         private uint _lastAdaptiveTick;
 
+        private bool _adaptiveResting;
+        private NetworkTransformState _lastAdaptiveOutput;
+        private bool _hasLastAdaptiveOutput;
+
+        internal bool needsAdaptiveRender => _hasStrategy && !_cachedIsController && _hasAdaptiveAnchor && !_adaptiveResting;
+
+        private void WakeAdaptiveRender()
+        {
+            _adaptiveResting = false;
+            _hasLastAdaptiveOutput = false;
+        }
+
         private const int RECV_HISTORY_SIZE = 32;
 
-        private NetworkTransformState[] _recvStates;
+        [System.NonSerialized] private NetworkTransformState[] _recvStates;
         private ushort[] _recvTicks;
         private int _recvCount;
         private int _recvHead;
@@ -1603,6 +1790,7 @@ namespace PurrNet
 
         private void ClearAdaptiveAnchors()
         {
+            WakeAdaptiveRender();
             _hasAdaptiveAnchor = false;
             _hasPrevAnchor = false;
             _recvCount = 0;
@@ -1616,6 +1804,7 @@ namespace PurrNet
 
         private void SetAdaptiveAnchor(in NetworkTransformState state, in NetworkTransformVelocity velocity)
         {
+            WakeAdaptiveRender();
             var nm = networkManager;
             uint localTick = nm && nm.tickModule != null ? nm.tickModule.localTick : 0u;
 
@@ -1722,7 +1911,7 @@ namespace PurrNet
         {
             state = default;
 
-            if (!_hasStrategy || _cachedIsController || !_hasAdaptiveAnchor)
+            if (!_hasStrategy || _cachedIsController || !_hasAdaptiveAnchor || _adaptiveResting)
                 return false;
 
             if (_lastAdaptiveTick == localTick)
@@ -1872,6 +2061,15 @@ namespace PurrNet
                     $"pos={DebugPos(target)}");
             }
 
+            if (_hasLastAdaptiveOutput && !_hasCorrOffset && _renderRel >= maxAhead &&
+                _seamOffset.Equals(Vector3.zero) && target.Equals(_lastAdaptiveOutput))
+            {
+                _adaptiveResting = true;
+                return false;
+            }
+
+            _lastAdaptiveOutput = target;
+            _hasLastAdaptiveOutput = true;
             state = target;
             return true;
         }
@@ -1906,6 +2104,13 @@ namespace PurrNet
                 posDelta += _corrPosOffset;
                 rotDelta = Quaternion.Slerp(Quaternion.identity, _corrRotOffset, _corrWeight) * rotDelta;
                 scaleDelta += _corrScaleOffset * _corrWeight;
+            }
+
+            if (posDelta.sqrMagnitude > MAX_SEAM_DISTANCE * MAX_SEAM_DISTANCE)
+            {
+                _hasCorrOffset = false;
+                _hasCorrPrevTarget = false;
+                return;
             }
 
             _corrPosOffset = posDelta;
@@ -2076,6 +2281,8 @@ namespace PurrNet
 
         private void TeleportBuffers(in NetworkTransformState state, Transform p)
         {
+            _resting = false;
+
             if (syncPosition)
                 _position.Teleport(MakePositionSample(p, state.data));
 
@@ -2088,6 +2295,8 @@ namespace PurrNet
 
         private void AddStateToBuffers(in NetworkTransformState state, Transform p)
         {
+            _resting = false;
+
             if (syncPosition)
                 _position.Add(MakePositionSample(p, state.data));
 
@@ -2136,22 +2345,31 @@ namespace PurrNet
             }
 
             var parentIdentity = _cachedParentIdentity;
+            NetworkTransformFrame frame;
+            NetworkID parentId;
 
             if (_syncParent && parentIdentity && parentIdentity.isSpawned && parentIdentity.id.HasValue)
             {
-                _latestFrame = NetworkTransformFrame.LocalIdentity;
-                _latestParentId = parentIdentity.id.Value;
+                frame = NetworkTransformFrame.LocalIdentity;
+                parentId = parentIdentity.id.Value;
             }
             else
             {
-                _latestFrame = p ? NetworkTransformFrame.LocalStatic : NetworkTransformFrame.World;
-                _latestParentId = default;
+                frame = p ? NetworkTransformFrame.LocalStatic : NetworkTransformFrame.World;
+                parentId = default;
             }
+
+            if (frame == _latestFrame && parentId.Equals(_latestParentId))
+                return;
+
+            _latestFrame = frame;
+            _latestParentId = parentId;
+            _latestDirty = true;
         }
 
         private const int CAPTURE_HISTORY_SIZE = 32;
 
-        private NetworkTransformState[] _historyStates;
+        [System.NonSerialized] private NetworkTransformState[] _historyStates;
         private ushort[] _historyTicks;
         private bool[] _historyUsed;
 
@@ -2241,9 +2459,33 @@ namespace PurrNet
                 _hasCapturedState = true;
             }
 
-            if (!recordHistory)
-                return;
+            if (recordHistory)
+                RecordCapturedHistory(tick);
+        }
 
+        internal void GatherAndCapture(ushort tick)
+        {
+            // A reparent applied by HierarchyV2 inside the tick only invalidates the pose, so the frame
+            // refreshed below would otherwise be paired with a position still expressed in the old frame.
+            if (!_hasRawPose)
+                RefreshLatestData();
+
+            RefreshLatestFrame();
+
+            if (_hasCapturedState && !_latestDirty)
+            {
+                RecordCapturedHistory(tick);
+                return;
+            }
+
+            _latestDirty = false;
+            GatherState();
+            CaptureUnreliableState(tick, true);
+            DeltaSave();
+        }
+
+        private void RecordCapturedHistory(ushort tick)
+        {
             if (_historyStates == null)
             {
                 _historyStates = ArrayPool<NetworkTransformState>.Shared.Rent(CAPTURE_HISTORY_SIZE);
@@ -2295,6 +2537,7 @@ namespace PurrNet
 
         private void RefreshCurrentState()
         {
+            InvalidateLatest();
             _currentData = GetCurrentTransformData();
             _latestData = _currentData;
             RefreshLatestFrame();
@@ -2304,6 +2547,7 @@ namespace PurrNet
 
         private void AdoptState(in NetworkTransformState state)
         {
+            InvalidateLatest();
             _hasLastAppliedState = false;
             ClearAdaptiveAnchors();
             _lastReadData = state.data;
@@ -2334,6 +2578,7 @@ namespace PurrNet
 
         private void TeleportToState(in NetworkTransformState state)
         {
+            _resting = false;
             var p = ResolveFrameParent(state);
 
             if (syncPosition)
@@ -2427,6 +2672,63 @@ namespace PurrNet
             return state;
         }
 
+        // Prediction residuals are mostly a few hundred millimetres: Exp-Golomb grows one bit per
+        // doubling instead of a byte per seven bits.
+        private const int RESIDUAL_GOLOMB_K = 5;
+
+        internal static void WriteResidual(BitPacker packer, int residual)
+        {
+            if (residual == 0)
+            {
+                packer.WriteBit(false);
+                return;
+            }
+
+            packer.WriteBit(true);
+            long r = residual;
+            ulong x = (ulong)((r << 1) ^ (r >> 63)) - 1 + (1UL << RESIDUAL_GOLOMB_K);
+            int high = 63 - PackingIntegers.CountLeadingZeroBits(x);
+            int q = high - RESIDUAL_GOLOMB_K;
+            for (int i = 0; i < q; i++)
+                packer.WriteBit(false);
+            packer.WriteBit(true);
+            packer.WriteBits(x & ((1UL << high) - 1), (byte)high);
+        }
+
+        internal static int ReadResidual(BitPacker packer)
+        {
+            if (!packer.ReadBit())
+                return 0;
+
+            int q = 0;
+            while (!packer.ReadBit())
+            {
+                if (++q > 40)
+                    throw new System.OverflowException("Position residual too long");
+            }
+
+            int high = q + RESIDUAL_GOLOMB_K;
+            ulong x = (1UL << high) | packer.ReadBits((byte)high);
+            ulong z = x - (1UL << RESIDUAL_GOLOMB_K) + 1;
+            long r = (long)(z >> 1) ^ -(long)(z & 1);
+            return (int)r;
+        }
+
+        private static void WritePositionResidual(BitPacker packer, in CompressedVector3 predicted, in CompressedVector3 value)
+        {
+            WriteResidual(packer, value.x.rounded - predicted.x.rounded);
+            WriteResidual(packer, value.y.rounded - predicted.y.rounded);
+            WriteResidual(packer, value.z.rounded - predicted.z.rounded);
+        }
+
+        private static CompressedVector3 ReadPositionResidual(BitPacker packer, in CompressedVector3 predicted)
+        {
+            int x = predicted.x.rounded + ReadResidual(packer);
+            int y = predicted.y.rounded + ReadResidual(packer);
+            int z = predicted.z.rounded + ReadResidual(packer);
+            return new CompressedVector3(new CompressedFloat(x), new CompressedFloat(y), new CompressedFloat(z));
+        }
+
         internal void WriteDeltaState(BitPacker packer, in NetworkTransformState baseline, in NetworkTransformState predicted)
         {
             var state = _capturedState;
@@ -2460,7 +2762,7 @@ namespace PurrNet
                     bool changed = !baseline.data.position.GetValueOrDefault().Equals(newPos);
                     packer.WriteBits(changed ? 1UL : 0UL, 1);
                     if (changed)
-                        DeltaPacker<CompressedVector3>.Write(packer, predicted.data.position.GetValueOrDefault(), newPos);
+                        WritePositionResidual(packer, predicted.data.position.GetValueOrDefault(), newPos);
                 }
             }
 
@@ -2521,10 +2823,7 @@ namespace PurrNet
                 }
                 else
                 {
-                    var refPos = predicted.data.position.GetValueOrDefault();
-                    var newPos = refPos;
-                    DeltaPacker<CompressedVector3>.Read(packer, refPos, ref newPos);
-                    state.data.position = newPos;
+                    state.data.position = ReadPositionResidual(packer, predicted.data.position.GetValueOrDefault());
                 }
             }
 
@@ -2662,10 +2961,13 @@ namespace PurrNet
 
         private bool _cachedConnectedOwner;
 
+        internal bool HasRemoteController => _ownerAuth && _cachedConnectedOwner;
+
         protected override void OnOwnerDisconnected(PlayerID ownerId)
         {
             _cachedConnectedOwner = false;
             BumpSendGen();
+            ntServerModule?.ControllerChanged(this);
             if (isServer)
                 ResetUnreliableRecvState();
             var wasController = _cachedIsController;

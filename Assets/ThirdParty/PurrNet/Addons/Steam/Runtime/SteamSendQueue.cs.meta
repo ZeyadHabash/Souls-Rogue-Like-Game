@@ -1,0 +1,9 @@
+fileFormatVersion: 2
+guid: 54dea365e20c7654b8ca5950df2b27ee
+AssetOrigin:
+  serializedVersion: 1
+  productId: 297320
+  packageName: 'PurrNet: Multiplayer Networking'
+  packageVersion: v1.26.1
+  assetPath: Assets/ThirdParty/PurrNet/Addons/Steam/Runtime/SteamSendQueue.cs
+  uploadId: 1070770

@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 4b56c97f0099480eac3b68bd71d32194
+AssemblyDefinitionImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 297320
+  packageName: 'PurrNet: Multiplayer Networking'
+  packageVersion: v1.26.1
+  assetPath: Assets/ThirdParty/PurrNet/Editor/Alchemy/PurrNet.Editor.Alchemy.asmdef
+  uploadId: 1070770

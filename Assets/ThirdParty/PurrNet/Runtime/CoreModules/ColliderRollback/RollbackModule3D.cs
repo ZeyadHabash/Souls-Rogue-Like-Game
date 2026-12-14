@@ -5,8 +5,15 @@ namespace PurrNet.Modules
 {
     public partial class RollbackModule
     {
-        static readonly RaycastHit[] _raycastHits = new RaycastHit[1024];
-        static readonly Collider[] _colliderHits = new Collider[1024];
+        private static class QueryBuffers3D
+        {
+            internal static readonly RaycastHit[] hits = new RaycastHit[1024];
+            internal static readonly Collider[] colliders = new Collider[1024];
+            static QueryBuffers3D() { }
+        }
+
+        static RaycastHit[] _raycastHits => QueryBuffers3D.hits;
+        static Collider[] _colliderHits => QueryBuffers3D.colliders;
 
         /// <summary>
         /// Performs a sphere overlap check at the given position with the given radius.
@@ -18,6 +25,7 @@ namespace PurrNet.Modules
         {
             if (!_physicsScene.IsValid())
                 return 0;
+            SyncPhysicsTransforms3D();
             int hitCount = _physicsScene.SphereCast(ray.origin, radius, ray.direction, raycastHits, maxDistance, layerMask, queryTriggers);
             int colliderCount = _colliders3D.Count;
 
@@ -71,6 +79,7 @@ namespace PurrNet.Modules
             if (!_physicsScene.IsValid())
                 return 0;
 
+            SyncPhysicsTransforms3D();
             int hitCount = _physicsScene.BoxCast(ray.origin, halfExtents, ray.direction, raycastHits, orientation, maxDistance, layerMask, queryTriggers);
             int colliderCount = _colliders3D.Count;
 
@@ -121,6 +130,7 @@ namespace PurrNet.Modules
             if (!_physicsScene.IsValid())
                 return 0;
 
+            SyncPhysicsTransforms3D();
             int hitCount = _physicsScene.CapsuleCast(point1, point2, radius, direction, raycastHits, maxDistance, layerMask, queryTriggers);
             int colliderCount = _colliders3D.Count;
 
@@ -173,6 +183,7 @@ namespace PurrNet.Modules
             if (!_physicsScene.IsValid())
                 return 0;
 
+            SyncPhysicsTransforms3D();
             int hitCount = _physicsScene.OverlapSphere(origin, radius, hits, layerMask, queryTriggers);
             int colliderCount = _colliders3D.Count;
 
@@ -211,6 +222,7 @@ namespace PurrNet.Modules
             if (!_physicsScene.IsValid())
                 return 0;
 
+            SyncPhysicsTransforms3D();
             int hitCount = _physicsScene.OverlapBox(origin, halfExtents, hits, orientation, layerMask, queryTriggers);
             int colliderCount = _colliders3D.Count;
 
@@ -248,6 +260,7 @@ namespace PurrNet.Modules
             if (!_physicsScene.IsValid())
                 return 0;
 
+            SyncPhysicsTransforms3D();
             int hitCount = _physicsScene.OverlapCapsule(point1, point2, radius, hits, layerMask, queryTriggers);
             int colliderCount = _colliders3D.Count;
 
@@ -288,6 +301,7 @@ namespace PurrNet.Modules
             if (!_physicsScene.IsValid())
                 return 0;
 
+            SyncPhysicsTransforms3D();
             int hitCount = _physicsScene.Raycast(ray.origin, ray.direction, raycastHits, maxDistance, layerMask,
                 queryTriggers);
             int colliderCount = _colliders3D.Count;

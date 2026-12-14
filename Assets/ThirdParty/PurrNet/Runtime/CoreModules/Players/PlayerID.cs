@@ -1,10 +1,12 @@
 using System;
+using System.Runtime.InteropServices;
 using PurrNet.Modules;
 using PurrNet.Packing;
 
 namespace PurrNet
 {
     [Serializable]
+    [StructLayout(LayoutKind.Sequential, Pack = 1)]
     public readonly struct PlayerID : IPackedAuto, IEquatable<PlayerID>
     {
         [UsedByIL]
@@ -20,6 +22,8 @@ namespace PurrNet
         public PackedULong id => _id;
 
         public static readonly PlayerID Server = new PlayerID(0, false);
+
+        internal static readonly PlayerID hostView = new PlayerID(ulong.MaxValue, false);
 
         public bool isServer => _id == 0;
 

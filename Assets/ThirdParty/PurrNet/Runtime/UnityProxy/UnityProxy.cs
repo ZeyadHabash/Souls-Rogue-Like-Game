@@ -16,9 +16,23 @@ using Object = UnityEngine.Object;
 namespace PurrNet
 {
     [UsedByIL]
-    public static class UnityProxy
+    public static partial class UnityProxy
     {
+        static partial void OnCreated(Object instance);
+
+        static partial void OnDestroying(Object instance);
+
+        static T Created<T>(T instance) where T : Object
+        {
+            OnCreated(instance);
+            return instance;
+        }
+
         public delegate void AsyncInstantiateCompleted(Object original, Object instance);
+        static readonly Unity.Profiling.ProfilerMarker _asyncInstantiateCompletionMarker = new Unity.Profiling.ProfilerMarker("PurrNet.InstantiateAsync.Completion");
+        static readonly Unity.Profiling.ProfilerMarker _destroyCollectIdentitiesMarker = new Unity.Profiling.ProfilerMarker("PurrNet.Destroy.CollectIdentities");
+        static readonly Unity.Profiling.ProfilerMarker _destroyDespawnLoopMarker = new Unity.Profiling.ProfilerMarker("PurrNet.Destroy.DespawnLoop");
+
 
         /// <summary>
         /// Invoked once for each network prefab instance successfully produced by
@@ -89,7 +103,7 @@ namespace PurrNet
             return (T)(Object)result;
         }
 
-        static bool OnDestroy(Object instance)
+        static bool OnDestroy(Object instance, bool destroyAsync = false, float msPerFrame = 0f)
         {
             if (ApplicationContext.isQuitting)
                 return true;
@@ -103,16 +117,28 @@ namespace PurrNet
             if (!go)
                 return true;
 
-            if (!go.GetComponentInChildren<NetworkIdentity>())
-                return true;
+            if (AsyncDestroyer.IsPending(go))
+                return false;
 
             var identities = ListPool<NetworkIdentity>.Instantiate();
-            go.GetComponentsInChildren(true, identities);
-
-            for (var i = 0; i < identities.Count; i++)
+            using (_destroyCollectIdentitiesMarker.Auto())
             {
-                var identity = identities[i];
-                identity.Despawn();
+                if (!go.GetComponentInChildren<NetworkIdentity>(destroyAsync))
+                {
+                    ListPool<NetworkIdentity>.Destroy(identities);
+                    return true;
+                }
+
+                go.GetComponentsInChildren(true, identities);
+            }
+
+            using (_destroyDespawnLoopMarker.Auto())
+            {
+                for (var i = 0; i < identities.Count; i++)
+                {
+                    var identity = identities[i];
+                    identity.Despawn(destroyAsync, msPerFrame);
+                }
             }
 
             ListPool<NetworkIdentity>.Destroy(identities);
@@ -170,6 +196,7 @@ namespace PurrNet
 
             operation.completed += _ =>
             {
+                using var completionScope = _asyncInstantiateCompletionMarker.Auto();
                 T[] results;
                 try
                 {
@@ -472,7 +499,7 @@ namespace PurrNet
         public static Object InstantiateDirectlyFromPool(Object original)
         {
             if (!TryGetPrefabData(original, out var prefabData))
-                return Object.Instantiate(original);
+                return Created(Object.Instantiate(original));
             return OnPreInstantiate(prefabData, new InstantiateData<Object>(original), false);
         }
 
@@ -480,7 +507,7 @@ namespace PurrNet
         public static Object Instantiate(Object original)
         {
             if (!TryGetPrefabData(original, out var prefabData))
-                return Object.Instantiate(original);
+                return Created(Object.Instantiate(original));
             return OnPreInstantiate(prefabData, new InstantiateData<Object>(original));
         }
 
@@ -488,7 +515,7 @@ namespace PurrNet
         public static Object Instantiate(Object original, Transform parent, bool instantiateInWorldSpace)
         {
             if (!TryGetPrefabData(original, out var prefabData))
-                return Object.Instantiate(original, parent, instantiateInWorldSpace);
+                return Created(Object.Instantiate(original, parent, instantiateInWorldSpace));
 
             return OnPreInstantiate(prefabData, new InstantiateData<Object>(original, parent, instantiateInWorldSpace));
         }
@@ -499,7 +526,7 @@ namespace PurrNet
         public static Object InstantiateDirectlyFromPool(Object original, Transform parent, bool instantiateInWorldSpace)
         {
             if (!TryGetPrefabData(original, out var prefabData))
-                return Object.Instantiate(original, parent, instantiateInWorldSpace);
+                return Created(Object.Instantiate(original, parent, instantiateInWorldSpace));
 
             return OnPreInstantiate(prefabData, new InstantiateData<Object>(original, parent, instantiateInWorldSpace),
                 false);
@@ -509,7 +536,7 @@ namespace PurrNet
         public static Object Instantiate(Object original, Vector3 position, Quaternion rotation)
         {
             if (!TryGetPrefabData(original, out var prefabData))
-                return Object.Instantiate(original, position, rotation);
+                return Created(Object.Instantiate(original, position, rotation));
 
             return OnPreInstantiate(prefabData, new InstantiateData<Object>(original, position, rotation));
         }
@@ -520,7 +547,7 @@ namespace PurrNet
         public static Object InstantiateDirectlyFromPool(Object original, Vector3 position, Quaternion rotation)
         {
             if (!TryGetPrefabData(original, out var prefabData))
-                return Object.Instantiate(original, position, rotation);
+                return Created(Object.Instantiate(original, position, rotation));
 
             return OnPreInstantiate(prefabData, new InstantiateData<Object>(original, position, rotation), false);
         }
@@ -533,7 +560,7 @@ namespace PurrNet
             Transform parent)
         {
             if (!TryGetPrefabData(original, out var prefabData))
-                return Object.Instantiate(original, position, rotation, parent);
+                return Created(Object.Instantiate(original, position, rotation, parent));
 
             return OnPreInstantiate(prefabData, new InstantiateData<Object>(original, position, rotation, parent));
         }
@@ -544,7 +571,7 @@ namespace PurrNet
             Quaternion rotation,
             Transform parent)
         {
-            return Object.Instantiate(original, position, rotation, parent);
+            return Created(Object.Instantiate(original, position, rotation, parent));
         }
 
         public static Object InstantiateDirectlyFromPool(
@@ -554,7 +581,7 @@ namespace PurrNet
             Transform parent)
         {
             if (!TryGetPrefabData(original, out var prefabData))
-                return Object.Instantiate(original, position, rotation, parent);
+                return Created(Object.Instantiate(original, position, rotation, parent));
 
             return OnPreInstantiate(prefabData, new InstantiateData<Object>(original, position, rotation, parent),
                 false);
@@ -565,7 +592,7 @@ namespace PurrNet
         public static Object Instantiate(Object original, Scene scene)
         {
             if (!TryGetPrefabData(original, out var prefabData))
-                return Object.Instantiate(original, scene);
+                return Created(Object.Instantiate(original, scene));
 
             return OnPreInstantiate(prefabData, new InstantiateData<Object>(original, scene));
         }
@@ -576,7 +603,7 @@ namespace PurrNet
         public static Object InstantiateDirectlyFromPool(Object original, Scene scene)
         {
             if (!TryGetPrefabData(original, out var prefabData))
-                return Object.Instantiate(original, scene);
+                return Created(Object.Instantiate(original, scene));
 
             return OnPreInstantiate(prefabData, new InstantiateData<Object>(original, scene), false);
         }
@@ -597,7 +624,7 @@ namespace PurrNet
         public static Object Instantiate(Object original, Transform parent)
         {
             if (!TryGetPrefabData(original, out var prefabData))
-                return Object.Instantiate(original, parent);
+                return Created(Object.Instantiate(original, parent));
 
             return OnPreInstantiate(prefabData, new InstantiateData<Object>(original, parent));
         }
@@ -608,7 +635,7 @@ namespace PurrNet
         public static Object InstantiateDirectlyFromPool(Object original, Transform parent)
         {
             if (!TryGetPrefabData(original, out var prefabData))
-                return Object.Instantiate(original, parent);
+                return Created(Object.Instantiate(original, parent));
 
             return OnPreInstantiate(prefabData, new InstantiateData<Object>(original, parent), false);
         }
@@ -617,7 +644,7 @@ namespace PurrNet
         public static T Instantiate<T>(T original) where T : Object
         {
             if (!TryGetPrefabData(original, out var prefabData))
-                return Object.Instantiate(original);
+                return Created(Object.Instantiate(original));
 
             return OnPreInstantiate(prefabData, new InstantiateData<T>(original));
         }
@@ -627,7 +654,7 @@ namespace PurrNet
         public static T Instantiate<T>(T original, InstantiateParameters parameters) where T : Object
         {
             if (!TryGetPrefabData(original, out var prefabData))
-                return Object.Instantiate(original, parameters);
+                return Created(Object.Instantiate(original, parameters));
             return OnPreInstantiate(prefabData, new InstantiateData<T>(original, parameters));
         }
 
@@ -635,7 +662,7 @@ namespace PurrNet
         public static T Instantiate<T>(T original, Vector3 pos, Quaternion rot, InstantiateParameters parameters) where T : Object
         {
             if (!TryGetPrefabData(original, out var prefabData))
-                return Object.Instantiate(original, pos, rot, parameters);
+                return Created(Object.Instantiate(original, pos, rot, parameters));
             return OnPreInstantiate(prefabData, new InstantiateData<T>(original, pos, rot, parameters));
         }
 
@@ -646,7 +673,7 @@ namespace PurrNet
         public static T InstantiateDirectlyFromPool<T>(T original, InstantiateParameters parameters) where T : Object
         {
             if (!TryGetPrefabData(original, out var prefabData))
-                return Object.Instantiate(original, parameters);
+                return Created(Object.Instantiate(original, parameters));
 
             return OnPreInstantiate(prefabData, new InstantiateData<T>(original, parameters), false);
         }
@@ -658,7 +685,7 @@ namespace PurrNet
         public static T InstantiateDirectlyFromPool<T>(T original, Vector3 pos, Quaternion rot, InstantiateParameters parameters) where T : Object
         {
             if (!TryGetPrefabData(original, out var prefabData))
-                return Object.Instantiate(original, pos, rot, parameters);
+                return Created(Object.Instantiate(original, pos, rot, parameters));
 
             return OnPreInstantiate(prefabData, new InstantiateData<T>(original, pos, rot, parameters), false);
         }
@@ -670,7 +697,7 @@ namespace PurrNet
         public static T InstantiateDirectlyFromPool<T>(T original) where T : Object
         {
             if (!TryGetPrefabData(original, out var prefabData))
-                return Object.Instantiate(original);
+                return Created(Object.Instantiate(original));
 
             return OnPreInstantiate(prefabData, new InstantiateData<T>(original), false);
         }
@@ -679,7 +706,7 @@ namespace PurrNet
         public static T Instantiate<T>(T original, Vector3 position, Quaternion rotation) where T : Object
         {
             if (!TryGetPrefabData(original, out var prefabData))
-                return Object.Instantiate(original, position, rotation);
+                return Created(Object.Instantiate(original, position, rotation));
 
             return OnPreInstantiate(prefabData, new InstantiateData<T>(original, position, rotation));
         }
@@ -690,7 +717,7 @@ namespace PurrNet
         public static T InstantiateDirectlyFromPool<T>(T original, Vector3 position, Quaternion rotation) where T : Object
         {
             if (!TryGetPrefabData(original, out var prefabData))
-                return Object.Instantiate(original, position, rotation);
+                return Created(Object.Instantiate(original, position, rotation));
 
             return OnPreInstantiate(prefabData, new InstantiateData<T>(original, position, rotation), false);
         }
@@ -739,7 +766,7 @@ namespace PurrNet
             where T : Object
         {
             if (!TryGetPrefabData(original, out var prefabData))
-                return Object.Instantiate(original, position, rotation, parent);
+                return Created(Object.Instantiate(original, position, rotation, parent));
 
             return OnPreInstantiate(prefabData, new InstantiateData<T>(original, position, rotation, parent));
         }
@@ -760,7 +787,7 @@ namespace PurrNet
             where T : Object
         {
             if (!TryGetPrefabData(original, out var prefabData))
-                return Object.Instantiate(original, position, rotation, parent);
+                return Created(Object.Instantiate(original, position, rotation, parent));
 
             return OnPreInstantiate(prefabData, new InstantiateData<T>(original, position, rotation, parent), false);
         }
@@ -769,7 +796,7 @@ namespace PurrNet
         public static T Instantiate<T>(T original, Transform parent) where T : Object
         {
             if (!TryGetPrefabData(original, out var prefabData))
-                return Object.Instantiate(original, parent);
+                return Created(Object.Instantiate(original, parent));
 
             return OnPreInstantiate(prefabData, new InstantiateData<T>(original, parent));
         }
@@ -780,7 +807,7 @@ namespace PurrNet
         public static T InstantiateDirectlyFromPool<T>(T original, Transform parent) where T : Object
         {
             if (!TryGetPrefabData(original, out var prefabData))
-                return Object.Instantiate(original, parent);
+                return Created(Object.Instantiate(original, parent));
 
             return OnPreInstantiate(prefabData, new InstantiateData<T>(original, parent), false);
         }
@@ -789,7 +816,7 @@ namespace PurrNet
         public static T Instantiate<T>(T original, Transform parent, bool worldPositionStays) where T : Object
         {
             if (!TryGetPrefabData(original, out var prefabData))
-                return Object.Instantiate(original, parent, worldPositionStays);
+                return Created(Object.Instantiate(original, parent, worldPositionStays));
 
             return OnPreInstantiate(prefabData, new InstantiateData<T>(original, parent, worldPositionStays));
         }
@@ -801,7 +828,7 @@ namespace PurrNet
             where T : Object
         {
             if (!TryGetPrefabData(original, out var prefabData))
-                return Object.Instantiate(original, parent, worldPositionStays);
+                return Created(Object.Instantiate(original, parent, worldPositionStays));
 
             return OnPreInstantiate(prefabData, new InstantiateData<T>(original, parent, worldPositionStays), false);
         }
@@ -809,12 +836,33 @@ namespace PurrNet
         [UsedByIL]
         public static void Destroy(Object obj)
         {
-            if (OnDestroy(obj))
-                Object.Destroy(obj);
+            if (!OnDestroy(obj))
+                return;
+            OnDestroying(obj);
+            Object.Destroy(obj);
         }
 
         public static void DestroyDirectly(Object obj)
             => Object.Destroy(obj);
+
+        public const float DEFAULT_DESTROY_ASYNC_MS = 0.5f;
+
+        public static void DestroyAsync(Object obj, float msPerFrame = DEFAULT_DESTROY_ASYNC_MS)
+        {
+            var go = obj as GameObject;
+
+            if (!go && obj is NetworkIdentity identity)
+                go = identity.gameObject;
+
+            if (!go)
+            {
+                Destroy(obj);
+                return;
+            }
+
+            if (OnDestroy(obj, true, msPerFrame))
+                AsyncDestroyer.Enqueue(go, msPerFrame);
+        }
 
         [UsedByIL]
         public static async void Destroy(Object obj, float t)

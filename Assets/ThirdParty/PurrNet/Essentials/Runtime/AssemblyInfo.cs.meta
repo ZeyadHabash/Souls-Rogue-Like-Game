@@ -1,0 +1,9 @@
+fileFormatVersion: 2
+guid: e40083033321b4e4d92c5c4328838621
+AssetOrigin:
+  serializedVersion: 1
+  productId: 297320
+  packageName: 'PurrNet: Multiplayer Networking'
+  packageVersion: v1.26.1
+  assetPath: Assets/ThirdParty/PurrNet/Essentials/Runtime/AssemblyInfo.cs
+  uploadId: 1070770
