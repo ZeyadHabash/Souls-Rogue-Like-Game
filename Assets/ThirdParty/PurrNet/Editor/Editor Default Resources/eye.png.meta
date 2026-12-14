@@ -146,5 +146,5 @@ AssetOrigin:
   productId: 297320
   packageName: 'PurrNet: Multiplayer Networking'
   packageVersion: v1.26.1
-  assetPath: Assets/ThirdParty/PurrNet/Editor/Editor Default Resources/eye.png
+  assetPath: Assets/PurrNet/Editor/Editor Default Resources/eye.png
   uploadId: 1070770

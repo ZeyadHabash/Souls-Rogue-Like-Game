@@ -133,5 +133,5 @@ AssetOrigin:
   productId: 297320
   packageName: 'PurrNet: Multiplayer Networking'
   packageVersion: v1.26.1
-  assetPath: Assets/ThirdParty/PurrNet/Editor/Resources/purrlogo.png
+  assetPath: Assets/PurrNet/Editor/Resources/purrlogo.png
   uploadId: 1070770

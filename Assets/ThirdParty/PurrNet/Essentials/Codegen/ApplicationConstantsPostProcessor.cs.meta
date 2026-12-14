@@ -5,5 +5,5 @@ AssetOrigin:
   productId: 297320
   packageName: 'PurrNet: Multiplayer Networking'
   packageVersion: v1.26.1
-  assetPath: Assets/ThirdParty/PurrNet/Essentials/Codegen/ApplicationConstantsPostProcessor.cs
+  assetPath: Assets/PurrNet/Essentials/Codegen/ApplicationConstantsPostProcessor.cs
   uploadId: 1070770

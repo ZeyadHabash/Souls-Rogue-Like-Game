@@ -10,5 +10,5 @@ AssetOrigin:
   productId: 297320
   packageName: 'PurrNet: Multiplayer Networking'
   packageVersion: v1.26.1
-  assetPath: Assets/ThirdParty/PurrNet/Examples/AutoStartCanvas.prefab
+  assetPath: Assets/PurrNet/Examples/AutoStartCanvas.prefab
   uploadId: 1070770

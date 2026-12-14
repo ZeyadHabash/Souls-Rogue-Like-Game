@@ -5,5 +5,5 @@ AssetOrigin:
   productId: 297320
   packageName: 'PurrNet: Multiplayer Networking'
   packageVersion: v1.26.1
-  assetPath: Assets/ThirdParty/PurrNet/Runtime/Managers/StatisticsManager.ServerStats.cs
+  assetPath: Assets/PurrNet/Runtime/Managers/StatisticsManager.ServerStats.cs
   uploadId: 1070770

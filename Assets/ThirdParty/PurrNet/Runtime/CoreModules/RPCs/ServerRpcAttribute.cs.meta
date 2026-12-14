@@ -5,5 +5,5 @@ AssetOrigin:
   productId: 297320
   packageName: 'PurrNet: Multiplayer Networking'
   packageVersion: v1.26.1
-  assetPath: Assets/ThirdParty/PurrNet/Runtime/CoreModules/RPCs/ServerRpcAttribute.cs
+  assetPath: Assets/PurrNet/Runtime/CoreModules/RPCs/ServerRpcAttribute.cs
   uploadId: 1070770

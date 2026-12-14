@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "07 Tech/Architecture/02 Planning/player-architecture-notes.md",
+                "file": "07 Tech/Resources.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "player-architecture-notes"
+              "title": "Resources"
             }
           },
           {
@@ -27,15 +27,30 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "07 Tech/Architecture/01 Project/Project Setup.md",
+                "file": "06 Planning idk/Planning.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Project Setup"
+              "title": "Planning"
+            }
+          },
+          {
+            "id": "15dc994fe712a40c",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "06 Planning idk/Todos.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "Todos"
             }
           }
-        ]
+        ],
+        "currentTab": 2
       }
     ],
     "direction": "vertical"
@@ -69,7 +84,7 @@
             "state": {
               "type": "search",
               "state": {
-                "query": "",
+                "query": "todo",
                 "matchingCase": false,
                 "explainSearch": false,
                 "collapseAll": false,
@@ -214,48 +229,48 @@
       "obsidian-git:Open Git source control": false
     }
   },
-  "active": "0eb2ca42fd6829fa",
+  "active": "15dc994fe712a40c",
   "lastOpenFiles": [
+    "06 Planning idk/Todos.md.meta",
+    "06 Planning idk/Planning.md",
+    "06 Planning idk/Todos.md",
+    "07 Tech/Resources.md",
+    "Under Consideration.md",
+    "فهرس (I forgot what its called in english).md",
+    "Excalidraw/Drawing 2026-12-14 15.57.07.excalidraw.md",
+    "Excalidraw/Drawing 2026-12-14 16.24.19.excalidraw.md",
+    "02 Gameplay/Controls.md",
+    "02 Gameplay/Controls.md.meta",
+    "02 Gameplay/Combat.md",
+    "Excalidraw/Drawing 2026-12-14 15.57.14.excalidraw.md",
+    "Excalidraw/Drawing 2026-12-14 15.57.14.excalidraw.md.meta",
+    "Excalidraw/Drawing 2026-12-14 15.57.07.excalidraw.md.meta",
+    "07 Tech/Architecture/Architecture To Do.md",
+    "07 Tech/Architecture/Architecture Home.md",
+    "07 Tech/Architecture/02 Planning/player-architecture-notes.md",
     "Excalidraw.meta",
     "07 Tech/Architecture/02 Planning/player-architecture-notes.md.meta",
     "07 Tech/Architecture/01 Project/Project Setup.md",
     "07 Tech/Architecture/01 Project/Packages and Plugins.md",
     "07 Tech/Architecture/01 Project/Conventions.md",
-    "07 Tech/Resources.md",
-    "07 Tech/Architecture/02 Planning/player-architecture-notes.md",
-    "07 Tech/Architecture/Architecture To Do.md",
     "07 Tech/Architecture/04 Systems/Combat System.md",
-    "07 Tech/Architecture/Architecture Home.md",
     "07 Tech/Architecture/03 Design/Architecture Overview.md",
     "07 Tech/Architecture/02 Planning/Requirements.md",
     "Excalidraw/Drawing 2026-12-03 14.13.37.excalidraw.md",
     "Excalidraw",
-    "Under Consideration.md",
-    "06 Planning idk/Planning.md",
     "06 Planning idk/Notes/Pasted image 20261129074622.png",
-    "فهرس (I forgot what its called in english).md",
     "07 Tech/Architecture/02 Planning/Decision Log.md",
     "07 Tech/Architecture/03 Design/Authority and Sync.md",
     "07 Tech/Architecture/04 Systems/Enemy AI.md",
     "07 Tech/Architecture/04 Systems/Map Generation.md",
     "07 Tech/Architecture/04 Systems/Player Controller.md",
-    "07 Tech/Architecture/04 Systems/Player Character and wea.md",
-    "07 Tech/Architecture/04 Systems/Upgrade System.md",
-    "07 Tech/Networking.md",
-    "07 Tech/Architecture/04 Systems/Run Flow.md",
     "Untitled.base",
-    "2026-11-29.md",
-    "07 Tech/Next steps.md",
     "07 Tech/Architecture/04 Systems",
     "07 Tech/Architecture/03 Design",
     "07 Tech/Architecture/02 Planning",
-    "07 Tech/Architecture/01 Project",
-    "07 Tech/Architecture",
     "06 Planning idk/Notes/Pasted image 20261129074711.png",
-    "06 Planning idk/Notes",
     "06 Planning idk/Notes/Pasted image 20261129074641.png",
     "Pasted image 20261129074551 1.png",
-    "Pasted image 20261129074551.png",
-    "07 Tech"
+    "Pasted image 20261129074551.png"
   ]
 }

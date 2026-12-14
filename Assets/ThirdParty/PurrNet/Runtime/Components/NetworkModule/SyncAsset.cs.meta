@@ -6,5 +6,5 @@ AssetOrigin:
   productId: 297320
   packageName: 'PurrNet: Multiplayer Networking'
   packageVersion: v1.26.1
-  assetPath: Assets/ThirdParty/PurrNet/Runtime/Components/NetworkModule/SyncAsset.cs
+  assetPath: Assets/PurrNet/Runtime/Components/NetworkModule/SyncAsset.cs
   uploadId: 1070770
