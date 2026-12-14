@@ -2,7 +2,7 @@
 
 | Setting          | Value                                                  |
 | ---------------- | ------------------------------------------------------ |
-| Unity version    | 6000.6.9f1                                             |
+| Unity version    | 6000.7.0f1                                             |
 | Render pipeline  | URP                                                    |
 | Target platforms | Windows mainly for now                                 |
 | Repo             | <https://github.com/ZeyadHabash/Souls-Rogue-Like-Game> |

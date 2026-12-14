@@ -13,25 +13,30 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "07 Tech/Architecture/Architecture To Do.md",
+                "file": "07 Tech/Architecture/02 Planning/player-architecture-notes.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Architecture To Do"
+              "title": "player-architecture-notes"
             }
           },
           {
             "id": "0f3d0c7fac162618",
             "type": "leaf",
             "state": {
-              "type": "graph",
-              "state": {},
-              "icon": "lucide-git-fork",
-              "title": "Graph view"
+              "type": "markdown",
+              "state": {
+                "file": "07 Tech/Architecture/01 Project/Project Setup.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "Project Setup"
             }
           }
-        ]
+        ],
+        "currentTab": 1
       }
     ],
     "direction": "vertical"
@@ -210,9 +215,14 @@
       "obsidian-git:Open Git source control": false
     }
   },
-  "active": "0eb2ca42fd6829fa",
+  "active": "0f3d0c7fac162618",
   "lastOpenFiles": [
+    "07 Tech/Architecture/01 Project/Packages and Plugins.md",
+    "07 Tech/Architecture/01 Project/Conventions.md",
+    "07 Tech/Architecture/01 Project/Project Setup.md",
+    "07 Tech/Resources.md",
     "07 Tech/Architecture/02 Planning/player-architecture-notes.md",
+    "07 Tech/Architecture/Architecture To Do.md",
     "07 Tech/Architecture/04 Systems/Combat System.md",
     "07 Tech/Architecture/Architecture Home.md",
     "07 Tech/Architecture/03 Design/Architecture Overview.md",
@@ -224,10 +234,6 @@
     "06 Planning idk/Notes/Pasted image 20261129074622.png",
     "فهرس (I forgot what its called in english).md",
     "07 Tech/Architecture/02 Planning/Decision Log.md",
-    "07 Tech/Architecture/01 Project/Project Setup.md",
-    "07 Tech/Architecture/01 Project/Packages and Plugins.md",
-    "07 Tech/Architecture/01 Project/Conventions.md",
-    "07 Tech/Architecture/Architecture To Do.md",
     "07 Tech/Architecture/03 Design/Authority and Sync.md",
     "07 Tech/Architecture/04 Systems/Enemy AI.md",
     "07 Tech/Architecture/04 Systems/Map Generation.md",
@@ -235,7 +241,6 @@
     "07 Tech/Architecture/04 Systems/Player Character and wea.md",
     "07 Tech/Architecture/04 Systems/Upgrade System.md",
     "07 Tech/Networking.md",
-    "07 Tech/Resources.md",
     "07 Tech/Architecture/04 Systems/Run Flow.md",
     "Untitled.base",
     "2026-11-29.md",

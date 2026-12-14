@@ -20,6 +20,10 @@
 - [Ror2 Codebase](https://github.com/ZeyadHabash/Ror2-decompiled) could be a nice reference
 - [Single entry point in Unity](https://discussions.unity.com/t/what-is-the-standard-industry-way-to-organize-code-and-follow-a-single-entry-point-if-that-s-even-a-thing/1663536/2)
 
+## State Machine
+- [New unity state machine tool](https://docs.unity.com/en-us/engine/6000.7/manual/extending-the-editor/gtk-index/implementing-a-state-machine/implement-a-state-machine)
+- 
+
 ---
 
 Related: [[فهرس (I forgot what its called in english)]] · [[Under Consideration]] · [[Networking]]

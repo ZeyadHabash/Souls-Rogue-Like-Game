@@ -40,6 +40,7 @@ Sketch/whiteboard notes on organizing player-related code (state machine, contro
    Again, gotta discuss
    
 >keda keda all entities will be inherited from one class with the children classes bearing the differences bas yeah we shall discuss
+
 ---
 
 ## Player Misc. Classes
