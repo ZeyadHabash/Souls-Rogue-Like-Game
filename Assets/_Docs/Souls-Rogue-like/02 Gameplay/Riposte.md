@@ -6,4 +6,4 @@
 
 ---
 
-Related: [[فهرس (I forgot what its called in english)]] · [[Under Consideration]] · [[Combat]]
+Related: [[Table of Contents]] · [[Under Consideration]] · [[Combat]]

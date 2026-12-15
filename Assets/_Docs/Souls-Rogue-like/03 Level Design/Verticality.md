@@ -7,4 +7,4 @@
 
 ---
 
-Related: [[فهرس (I forgot what its called in english)]] · [[Under Consideration]]
+Related: [[Table of Contents]] · [[Under Consideration]]

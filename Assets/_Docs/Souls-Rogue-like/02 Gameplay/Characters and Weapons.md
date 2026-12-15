@@ -8,4 +8,4 @@
 
 ---
 
-Related: [[فهرس (I forgot what its called in english)]] · [[Under Consideration]] · [[Planning]]
+Related: [[Table of Contents]] · [[Under Consideration]] · [[Planning]]

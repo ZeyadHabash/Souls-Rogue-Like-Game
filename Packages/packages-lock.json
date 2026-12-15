@@ -108,24 +108,6 @@
       },
       "url": "https://packages.unity.com"
     },
-    "com.unity.entities": {
-      "version": "6.7.0",
-      "depth": 2,
-      "source": "builtin",
-      "dependencies": {
-        "com.unity.nuget.mono-cecil": "1.11.6",
-        "com.unity.profiling.core": "1.0.3",
-        "com.unity.scriptablebuildpipeline": "1.23.1",
-        "com.unity.test-framework.performance": "3.2.0",
-        "com.unity.modules.assetbundle": "1.0.0",
-        "com.unity.modules.audio": "1.0.0",
-        "com.unity.modules.physics": "1.0.0",
-        "com.unity.modules.uielements": "1.0.0",
-        "com.unity.modules.unityanalytics": "1.0.0",
-        "com.unity.modules.unitywebrequest": "1.0.0",
-        "com.unity.modules.hierarchy": "1.0.0"
-      }
-    },
     "com.unity.ext.nunit": {
       "version": "2.1.1",
       "depth": 2,
@@ -139,14 +121,14 @@
       "dependencies": {}
     },
     "com.unity.ide.rider": {
-      "version": "3.1.0",
+      "version": "3.1.2",
       "depth": 0,
       "source": "registry",
       "dependencies": {},
       "url": "https://packages.unity.com"
     },
     "com.unity.ide.visualstudio": {
-      "version": "2.0.29",
+      "version": "2.0.30",
       "depth": 0,
       "source": "registry",
       "dependencies": {},
@@ -188,7 +170,7 @@
       "dependencies": {}
     },
     "com.unity.multiplayer.tools": {
-      "version": "2.2.12",
+      "version": "2.2.13",
       "depth": 0,
       "source": "registry",
       "dependencies": {
@@ -199,28 +181,6 @@
         "com.unity.nuget.mono-cecil": "1.11.4",
         "com.unity.modules.uielements": "1.0.0",
         "com.unity.nuget.newtonsoft-json": "3.2.1"
-      },
-      "url": "https://packages.unity.com"
-    },
-    "com.unity.netcode": {
-      "version": "7.2.0",
-      "depth": 1,
-      "source": "registry",
-      "dependencies": {
-        "com.unity.entities": "6.7.0",
-        "com.unity.transport": "6.7.0",
-        "com.unity.modules.animation": "1.0.0"
-      },
-      "url": "https://packages.unity.com"
-    },
-    "com.unity.netcode.gameobjects": {
-      "version": "3.2.1",
-      "depth": 0,
-      "source": "registry",
-      "dependencies": {
-        "com.unity.netcode": "7.2.0",
-        "com.unity.transport": "6.7.0",
-        "com.unity.nuget.mono-cecil": "1.11.4"
       },
       "url": "https://packages.unity.com"
     },
@@ -519,15 +479,6 @@
       "dependencies": {
         "com.unity.modules.audio": "1.0.0",
         "com.unity.modules.animation": "1.0.0"
-      }
-    },
-    "com.unity.modules.hierarchy": {
-      "version": "1.0.0",
-      "depth": 3,
-      "source": "builtin",
-      "dependencies": {
-        "com.unity.modules.hierarchycore": "1.0.0",
-        "com.unity.modules.uielements": "1.0.0"
       }
     },
     "com.unity.modules.hierarchycore": {

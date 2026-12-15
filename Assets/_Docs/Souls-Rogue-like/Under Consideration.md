@@ -100,4 +100,4 @@ WE can even mix and match with those suggestions depending on the direction we w
 
 ---
 
-Related: [[فهرس (I forgot what its called in english)]] · [[Planning]]
+Related: [[Table of Contents]] · [[Planning]]

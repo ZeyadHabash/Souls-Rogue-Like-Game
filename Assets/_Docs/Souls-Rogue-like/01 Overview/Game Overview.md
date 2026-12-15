@@ -11,4 +11,4 @@ Roguelike soulslike
 
 ---
 
-Related: [[فهرس (I forgot what its called in english)]] · [[Inspirations]] · [[Core Gameplay]] · [[Story]] · [[Art and Audio]] · [[Under Consideration]]
+Related: [[Table of Contents]] · [[Inspirations]] · [[Core Gameplay]] · [[Story]] · [[Art and Audio]] · [[Under Consideration]]

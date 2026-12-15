@@ -33,4 +33,4 @@
 - **Map sync:** does the host send a seed for everyone to build from, or spawn the blocks over the network?
 ---
 
-Related: [[فهرس (I forgot what its called in english)]] · [[Under Consideration]] · [[Multiplayer]] · [[Resources]]
+Related: [[Table of Contents]] · [[Under Consideration]] · [[Multiplayer]] · [[Resources]]

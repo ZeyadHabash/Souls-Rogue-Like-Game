@@ -14,4 +14,4 @@
 
 ---
 
-Related: [[فهرس (I forgot what its called in english)]] · [[Game Overview]] · [[Core Gameplay]] · [[Planning]]
+Related: [[Table of Contents]] · [[Game Overview]] · [[Core Gameplay]] · [[Planning]]

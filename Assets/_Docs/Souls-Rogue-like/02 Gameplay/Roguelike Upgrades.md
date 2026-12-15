@@ -15,4 +15,4 @@ See [[Inspirations]].
 
 ---
 
-Related: [[فهرس (I forgot what its called in english)]] · [[Under Consideration]] · [[Core Gameplay]] · [[Combat]]
+Related: [[Table of Contents]] · [[Under Consideration]] · [[Core Gameplay]] · [[Combat]]

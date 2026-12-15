@@ -13,4 +13,4 @@
 
 ---
 
-Related: [[فهرس (I forgot what its called in english)]] · [[Under Consideration]] · [[Core Gameplay]] · [[Combat]] · [[Player Mobility]]
+Related: [[Table of Contents]] · [[Under Consideration]] · [[Core Gameplay]] · [[Combat]] · [[Player Mobility]]

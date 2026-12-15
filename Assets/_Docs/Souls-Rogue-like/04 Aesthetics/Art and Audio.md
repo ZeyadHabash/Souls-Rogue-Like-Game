@@ -14,4 +14,4 @@
 
 ---
 
-Related: [[فهرس (I forgot what its called in english)]] · [[Under Consideration]] · [[Game Overview]] · [[Story]]
+Related: [[Table of Contents]] · [[Under Consideration]] · [[Game Overview]] · [[Story]]

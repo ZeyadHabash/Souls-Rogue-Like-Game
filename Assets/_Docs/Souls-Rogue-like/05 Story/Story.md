@@ -8,4 +8,4 @@
 
 ---
 
-Related: [[فهرس (I forgot what its called in english)]] · [[Under Consideration]] · [[Game Overview]] · [[Art and Audio]]
+Related: [[Table of Contents]] · [[Under Consideration]] · [[Game Overview]] · [[Art and Audio]]

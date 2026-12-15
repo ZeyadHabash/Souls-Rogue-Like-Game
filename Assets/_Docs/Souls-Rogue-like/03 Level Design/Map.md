@@ -9,4 +9,4 @@ A collection of randomly interconnected handcrafted blocks, kind of like Deep Ro
 
 ---
 
-Related: [[فهرس (I forgot what its called in english)]] · [[Core Gameplay]]
+Related: [[Table of Contents]] · [[Core Gameplay]]

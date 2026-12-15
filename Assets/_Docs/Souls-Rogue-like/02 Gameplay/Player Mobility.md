@@ -15,4 +15,4 @@
 
 ---
 
-Related: [[فهرس (I forgot what its called in english)]] · [[Core Gameplay]] · [[Combat]] · [[Characters and Weapons]] · [[Under Consideration]]
+Related: [[Table of Contents]] · [[Core Gameplay]] · [[Combat]] · [[Characters and Weapons]] · [[Under Consideration]]

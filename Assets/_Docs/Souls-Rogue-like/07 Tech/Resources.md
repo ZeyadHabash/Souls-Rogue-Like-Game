@@ -26,4 +26,4 @@
 
 ---
 
-Related: [[فهرس (I forgot what its called in english)]] · [[Under Consideration]] · [[Networking]]
+Related: [[Table of Contents]] · [[Under Consideration]] · [[Networking]]
