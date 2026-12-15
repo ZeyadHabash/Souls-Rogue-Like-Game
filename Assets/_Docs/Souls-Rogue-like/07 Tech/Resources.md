@@ -4,6 +4,7 @@
 
 - [Repo](https://github.com/ZeyadHabash/Souls-Rogue-Like-Game)
 - [Git Usage Video](https://youtu.be/F0Qk-Cyw6PA?si=AQg1bxcjubLfXFZQ)
+- [Unity Yaml Merge docs](https://docs.unity.com/en-us/engine/6000.7/manual/get-started/project-configuration/version-control/smart-merge)
 
 ## Networking
 
@@ -22,7 +23,7 @@
 
 ## State Machine
 - [New unity state machine tool](https://docs.unity.com/en-us/engine/6000.7/manual/extending-the-editor/gtk-index/implementing-a-state-machine/implement-a-state-machine)
-- 
+
 
 ---
 
