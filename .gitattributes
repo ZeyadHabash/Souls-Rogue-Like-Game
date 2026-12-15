@@ -35,36 +35,26 @@
 *.uss                   text diff=css linguist-language=css
 *.uxml                  text linguist-language=xml linguist-detectable
 
-# Unity YAML files
-*.anim                  unity-yaml
-*.asset                 unity-yaml
-*.brush                 unity-yaml
-*.controller            unity-yaml
-*.flare                 unity-yaml
-*.fontsettings          unity-yaml
-*.giparams              unity-yaml
-*.guiskin               unity-yaml
-*.lighting              unity-yaml
-*.mask                  unity-yaml
-*.mat                   unity-yaml
-*.meta                  unity-yaml
-*.mixer                 unity-yaml
-*.overrideController    unity-yaml
-*.playable              unity-yaml
-*.prefab                unity-yaml
-*.preset                unity-yaml
-*.renderTexture         unity-yaml
-*.scenetemplate         unity-yaml
-*.shadervariants        unity-yaml
-*.signal                unity-yaml
-*.spriteatlas           unity-yaml
-*.spriteatlasv2         unity-yaml
-*.terrainlayer          unity-yaml
-*.unity                 unity-yaml
+# Unity text-based assets that are safe for Smart Merge / YAMLMerge
+*.unity                  merge=unityyamlmerge
+*.prefab                 merge=unityyamlmerge
+*.mat                    merge=unityyamlmerge
+*.physicMaterial         merge=unityyamlmerge
+*.physicsMaterial2D      merge=unityyamlmerge
+*.controller             merge=unityyamlmerge
+*.anim                   merge=unityyamlmerge
+*.overrideController     merge=unityyamlmerge
+*.mask                   merge=unityyamlmerge
 
-# "physic" for 3D but "physics" for 2D
-*.physicMaterial        unity-yaml
-*.physicsMaterial2D     unity-yaml
+# IMPORTANT:
+# Do NOT use YAMLMerge on .asset files.
+# Although some .asset files are YAML-based, others (e.g., LightingData.asset)
+# are binary and will be corrupted if YAMLMerge is applied.
+# Unity’s own documentation specifies YAMLMerge is only safe for .unity and .prefab files.
+#*.asset                 merge=unityyamlmerge   # ← commented out on purpose
+
+# Meta files should use "ours" to avoid merge conflicts
+*.meta                   merge=ours
 
 # Exclude from GitHub stats and diffs: third-party plugins, packages lock file
 Assets/Plugins/**           linguist-generated
