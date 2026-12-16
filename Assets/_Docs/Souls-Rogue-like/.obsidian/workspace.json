@@ -70,7 +70,7 @@
             "state": {
               "type": "search",
               "state": {
-                "query": "keep",
+                "query": "",
                 "matchingCase": false,
                 "explainSearch": false,
                 "collapseAll": false,
@@ -94,8 +94,7 @@
               "title": "Bookmarks"
             }
           }
-        ],
-        "currentTab": 1
+        ]
       }
     ],
     "direction": "horizontal",
@@ -216,7 +215,7 @@
       "obsidian-git:Open Git source control": false
     }
   },
-  "active": "e8ccc0794c4ecd1b",
+  "active": "b1397edfb0cb9072",
   "lastOpenFiles": [
     "07 Tech/Architecture/01 Project/Packages and Plugins.md",
     "07 Tech/Networking.md",
