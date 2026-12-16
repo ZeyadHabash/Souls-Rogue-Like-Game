@@ -98,6 +98,7 @@ Assets/
 - Use `[CreateAssetMenu]` so assets can be created from the editor
 
 ### Code
+> honestly just follow the rider suggestions 
 
 | Item                    | Convention                           | Example               |
 | ----------------------- | ------------------------------------ | --------------------- |
@@ -111,6 +112,7 @@ Assets/
 | Private field           | `m_` + `camelCase`                   | `m_currentStamina`    |
 | Static field            | `s_` prefix                          | `s_activePlayers`     |
 | Constant                | `k_` + `PascalCase`                  | `k_MaxPlayers`        |
+| Constant (public)       | `K` + `PascalCase`                   | `KMaxPlayers`         |
 | Bool variable           | Starts with a verb                   | `isDead`              |
 | Local / parameter       | `camelCase`                          | `damageAmount`        |
 | Enum and values         | `PascalCase`, singular               | `WeaponType.Sword`    |

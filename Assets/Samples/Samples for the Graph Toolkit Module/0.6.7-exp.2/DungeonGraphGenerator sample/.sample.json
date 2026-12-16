@@ -1,0 +1,5 @@
+{
+  "displayName": "DungeonGraphGenerator sample",
+  "description": "A sample showcasing how to procedurally generate GraphToolkit graph assets.",
+  "createSeparatePackage": false
+}

@@ -1,0 +1,13 @@
+{
+    "name": "Unity.GraphToolkit.Samples.DungeonGraphGenerator",
+    "rootNamespace": "Unity.GraphToolkit.Samples.DungeonGraphGenerator",
+    "references": [],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "noEngineReferences": false
+}

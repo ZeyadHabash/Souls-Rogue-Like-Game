@@ -27,12 +27,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "07 Tech/Resources.md",
+                "file": "07 Tech/Architecture/01 Project/Conventions.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Resources"
+              "title": "Conventions"
             }
           }
         ],
@@ -70,7 +70,7 @@
             "state": {
               "type": "search",
               "state": {
-                "query": "todo",
+                "query": "keep",
                 "matchingCase": false,
                 "explainSearch": false,
                 "collapseAll": false,
@@ -94,7 +94,8 @@
               "title": "Bookmarks"
             }
           }
-        ]
+        ],
+        "currentTab": 1
       }
     ],
     "direction": "horizontal",
@@ -215,13 +216,15 @@
       "obsidian-git:Open Git source control": false
     }
   },
-  "active": "b1397edfb0cb9072",
+  "active": "e8ccc0794c4ecd1b",
   "lastOpenFiles": [
+    "07 Tech/Architecture/01 Project/Packages and Plugins.md",
+    "07 Tech/Networking.md",
+    "07 Tech/Resources.md",
+    "07 Tech/Misc/Unity YAML Merge Help.md",
     "07 Tech/Misc/Unity YAML Merge Help.md.meta",
     "07 Tech/Misc.meta",
     "07 Tech/Misc",
-    "07 Tech/Resources.md",
-    "07 Tech/Misc/Unity YAML Merge Help.md",
     "07 Tech/Unity YAML Merge Tool Help.txt",
     "06 Planning idk/Planning.md",
     "Table of Contents.md",
@@ -241,9 +244,7 @@
     "07 Tech/Architecture/Architecture Home.md",
     "07 Tech/Architecture/02 Planning/player-architecture-notes.md",
     "Excalidraw.meta",
-    "07 Tech/Architecture/02 Planning/player-architecture-notes.md.meta",
     "07 Tech/Architecture/01 Project/Project Setup.md",
-    "07 Tech/Architecture/01 Project/Packages and Plugins.md",
     "07 Tech/Architecture/01 Project/Conventions.md",
     "07 Tech/Architecture/04 Systems/Combat System.md",
     "07 Tech/Architecture/03 Design/Architecture Overview.md",

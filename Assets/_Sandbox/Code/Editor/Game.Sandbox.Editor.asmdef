@@ -1,0 +1,20 @@
+{
+    "name": "Game.Sandbox.Editor",
+    "rootNamespace": "Game.Sandbox.Editor",
+    "references": [
+        "GUID:7773bddcd5a5d6045b082e035a5b245c",
+        "GUID:0c9cda8976d43db458ceb2d7e0c0a0a4",
+        "GUID:2d44b8699854a3241a8f5a9aadf08952"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

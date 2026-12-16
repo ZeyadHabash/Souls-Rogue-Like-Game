@@ -1,0 +1,17 @@
+{
+    "name": "Unity.GraphToolkit.Samples.DungeonGraphGenerator.Editor",
+    "rootNamespace": "Unity.GraphToolkit.Samples.DungeonGraphGenerator.Editor",
+    "references": [
+        "Unity.GraphToolkit.Samples.DungeonGraphGenerator"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "noEngineReferences": false
+}
