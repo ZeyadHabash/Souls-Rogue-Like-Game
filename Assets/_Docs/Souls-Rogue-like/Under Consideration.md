@@ -71,7 +71,7 @@ WE can even mix and match with those suggestions depending on the direction we w
 
 ## Combat ideas
 
-- Nioh’s stamina-recovery mechanic 
+- Nioh’s stamina-recovery mechanic (huh?)
 - a counter attack available after avoiding an attack, from behind or at the right angle.
 - each weapon has a built-in dash, lunge or leap.
 - "Momentum" example: moving fast or chaining kills builds a buff meter.
@@ -79,12 +79,12 @@ WE can even mix and match with those suggestions depending on the direction we w
 
 ## What do I keep/gain after death  ?
 
-- Nothing 
 - Unlock sth. new ... example an area, weapon, a power, a character
-- Currency for permanent upgrades
+- Currency for permanent upgrades (NO)
 - Knowledge-based progress or map knowledge 
 
 ## random ideas
+> these kinda suck
 
 - Items (passive stackable)
 - Weapon mods: change how a weapon plays example adds a dash to the heavy attack. 

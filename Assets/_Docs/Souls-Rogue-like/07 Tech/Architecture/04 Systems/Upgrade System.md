@@ -1,6 +1,6 @@
 # Upgrade System
 
-**Job:** Boons, ability mods, items
+**Job:** WE WILL USE A RISK OF RAIN 2 STYLE ITEM SYSTEM where items add stats or effects on top of the existing actions they do not modify the function of things (except for minor exceptions to the rule)
 
 **Data:** //TODO
 

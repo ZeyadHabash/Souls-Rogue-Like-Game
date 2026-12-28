@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "07 Tech/Resources.md",
+                "file": "07 Tech/Architecture/04 Systems/Upgrade System.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Resources"
+              "title": "Upgrade System"
             }
           },
           {
@@ -27,16 +27,15 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "07 Tech/Architecture/01 Project/Conventions.md",
+                "file": "Under Consideration.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Conventions"
+              "title": "Under Consideration"
             }
           }
-        ],
-        "currentTab": 1
+        ]
       }
     ],
     "direction": "vertical"
@@ -70,7 +69,7 @@
             "state": {
               "type": "search",
               "state": {
-                "query": "",
+                "query": "items",
                 "matchingCase": false,
                 "explainSearch": false,
                 "collapseAll": false,
@@ -94,7 +93,8 @@
               "title": "Bookmarks"
             }
           }
-        ]
+        ],
+        "currentTab": 1
       }
     ],
     "direction": "horizontal",
@@ -215,11 +215,16 @@
       "obsidian-git:Open Git source control": false
     }
   },
-  "active": "b1397edfb0cb9072",
+  "active": "0eb2ca42fd6829fa",
   "lastOpenFiles": [
+    "01 Overview/Inspirations.md",
+    "07 Tech/Resources.md",
+    "Under Consideration.md",
+    "07 Tech/Architecture/04 Systems/Upgrade System.md",
+    "07 Tech/Architecture/02 Planning/Requirements.md",
+    "07 Tech/Architecture/01 Project/Conventions.md",
     "07 Tech/Architecture/01 Project/Packages and Plugins.md",
     "07 Tech/Networking.md",
-    "07 Tech/Resources.md",
     "07 Tech/Misc/Unity YAML Merge Help.md",
     "07 Tech/Misc/Unity YAML Merge Help.md.meta",
     "07 Tech/Misc.meta",
@@ -231,7 +236,6 @@
     "Excalidraw/Drawing 2026-12-14 15.57.07.excalidraw.md",
     "06 Planning idk/Todos.md",
     "06 Planning idk/Todos.md.meta",
-    "Under Consideration.md",
     "Excalidraw/Drawing 2026-12-14 16.24.19.excalidraw.md",
     "02 Gameplay/Controls.md",
     "02 Gameplay/Controls.md.meta",
@@ -244,16 +248,12 @@
     "07 Tech/Architecture/02 Planning/player-architecture-notes.md",
     "Excalidraw.meta",
     "07 Tech/Architecture/01 Project/Project Setup.md",
-    "07 Tech/Architecture/01 Project/Conventions.md",
     "07 Tech/Architecture/04 Systems/Combat System.md",
     "07 Tech/Architecture/03 Design/Architecture Overview.md",
-    "07 Tech/Architecture/02 Planning/Requirements.md",
     "Excalidraw/Drawing 2026-12-03 14.13.37.excalidraw.md",
     "06 Planning idk/Notes/Pasted image 20261129074622.png",
     "07 Tech/Architecture/02 Planning/Decision Log.md",
     "07 Tech/Architecture/03 Design/Authority and Sync.md",
-    "07 Tech/Architecture/04 Systems/Enemy AI.md",
-    "07 Tech/Architecture/04 Systems/Map Generation.md",
     "06 Planning idk/Notes/Pasted image 20261129074711.png",
     "06 Planning idk/Notes/Pasted image 20261129074641.png",
     "Pasted image 20261129074551 1.png",
